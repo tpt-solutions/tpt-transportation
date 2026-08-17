@@ -1,0 +1,19 @@
+# Compiled output
+/target
+**/*.rs.bk
+
+# Cargo
+Cargo.lock
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs
+*.log
+
+# Local env
+.env
+.env.*

@@ -1,0 +1,2182 @@
+# TPT Transport: Open Source Design Document
+
+**Organization:** TPT Solutions (`tpt-solutions`)
+**Repository:** `tpt-transport`
+**Crate Prefix:** `tpt-tr-*`
+**License:** `MIT OR Apache-2.0`
+**Status:** Open Source Master Plan
+**Philosophy:** 100% Open Source. Unified Transport Physics. No GPL Traps. No Proprietary Solvers.
+
+---
+
+## 1. Open Source Declaration
+
+`tpt-transport` is a fully open-source, MIT-licensed multiphysics simulation engine for **all forms of transportation**: aerospace, automotive, maritime, rail, and space. Every crate, every constitutive model, and every solver is freely available under MIT OR Apache-2.0.
+
+### Why Fully Open Source for Transport?
+
+The transportation simulation space is dominated by three problems:
+
+1. **Fragmented Solvers:** Aerospace uses Nastran/Abaqus. Automotive uses LS-DYNA/Pam-Crash. Maritime uses OrcaFlex/Sesam. Rail uses SIMPACK/Vampire. Each costs $50k-$500k per seat, and none talk to each other.
+2. **GPL Contamination:** Open-source alternatives (CalculiX, Code_Aster, OpenFOAM, Elmer) are GPL-licensed, making them legally toxic for OEMs and Tier-1 suppliers who need clean-room IP protection.
+3. **Siloed Physics:** A drone company needs aero + structures + thermal + propulsion. An EV company needs crash + battery + NVH + aerodynamics. Currently, each domain requires a separate solver license.
+
+`tpt-transport` unifies all transport physics into a single, MIT-licensed, pure-Rust ecosystem:
+
+- **One solver stack** for air, ground, sea, and space.
+- **No license barrier** — OEMs can integrate into proprietary design pipelines without copyleft contamination.
+- **WASM compilation** — Run simulations in the browser or on edge devices without cloud dependency.
+- **Shared physics** — Composite analysis, fatigue, CFD, and topology optimization written once, used everywhere.
+
+### Open Source Governance
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                   TPT TRANSPORT GOVERNANCE                   │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  License:        MIT OR Apache-2.0 (dual)                   │
+│  Contributions:  MIT OR Apache-2.0 (CLA-free via DCO)       │
+│  Trademark:      "TPT Transport" name reserved by TPT       │
+│  Governance:     Benevolent Dictator + RFC process          │
+│  Roadmap:        Public GitHub Projects board               │
+│  Releases:       SemVer, 6-week cadence                     │
+│  Security:       SECURITY.md, private disclosure            │
+│                                                             │
+│  No Contributor License Agreement (CLA) required.           │
+│  All contributions via Developer Certificate of Origin.     │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 2. Executive Vision
+
+`tpt-transport` provides a unified physics engine for every vehicle that moves through air, water, ground, or space.
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                    TPT TRANSPORT STACK                       │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
+│  │  AEROSPACE   │  │  AUTOMOTIVE  │  │  MARITIME    │     │
+│  │  Aircraft    │  │  Cars/EVs    │  │  Ships       │     │
+│  │  Drones      │  │  Trucks      │  │  Submarines  │     │
+│  │  eVTOL       │  │  Motorcycles │  │  Offshore    │     │
+│  └──────────────┘  └──────────────┘  └──────────────┘     │
+│                                                             │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
+│  │    RAIL      │  │    SPACE     │  │  SHARED      │     │
+│  │  Trains      │  │  Rockets     │  │  PHYSICS     │     │
+│  │  Trams       │  │  Satellites  │  │  ENGINE      │     │
+│  │  High-Speed  │  │  Stations    │  │              │     │
+│  └──────────────┘  └──────────────┘  └──────────────┘     │
+│                                                             │
+├─────────────────────────────────────────────────────────────┤
+│  tpt-math │ tpt-engineering │ tpt-science │ tpt-fem        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Why Rust for Transport Simulation
+
+| Requirement | Rust Advantage |
+|---|---|
+| Multi-domain physics | Single codebase for aero + auto + maritime + rail |
+| Explicit crash dynamics | Fearless concurrency for parallel element calculations |
+| Real-time design feedback | WASM compilation for sub-second topology optimization |
+| Enterprise deployment | MIT-only chain, no GPL audit risk for OEMs |
+| GPU acceleration | `wgpu` compute shaders for CFD and crash |
+| Memory safety | No segfaults in long-running fatigue simulations |
+| IP protection | Client-side WASM means CAD geometry never leaves OEM firewall |
+
+---
+
+## 3. Substrate Integration Map
+
+```text
+tpt-math
+├── tpt-math-linalg-fixed     → Stress tensors, FEM stiffness matrices
+├── tpt-math-optimize-general → Topology optimization, sizing, MDO
+├── tpt-math-prob-dist        → Monte Carlo fatigue, uncertainty quantification
+└── tpt-math-signal-filter    → Vibration analysis, NVH, ride comfort
+
+tpt-engineering
+├── Material properties       → Composites, metals, foams, adhesives, rubber
+├── Thermal properties        → Conductivity, expansion, specific heat
+├── Failure criteria          → Tsai-Wu, Hashin, Johnson-Cook, Mohr-Coulomb
+└── Tribology                 → Friction, wear, lubrication
+
+tpt-science
+├── Heat transfer             → Conduction, convection, radiation
+├── Fluid dynamics            → Navier-Stokes, turbulence, multiphase
+├── Combustion                → Propulsion cycles, battery thermal runaway
+└── Acoustics                 → Aeroacoustics, NVH propagation
+
+tpt-fem
+├── Mesh generation           → Hex/tet/shell meshing from CAD
+├── Element types             → Solid, shell, beam, cohesive, rigid
+├── Assembly                  → Global matrix assembly
+├── Solvers                   → CG, GMRES, explicit time integration
+└── Contact                   → Frictional contact, self-contact, erosion
+```
+
+---
+
+## 4. Workspace Layout
+
+```text
+tpt-transport/
+├── Cargo.toml
+├── LICENSE-MIT
+├── LICENSE-APACHE
+├── README.md
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── CHANGELOG.md
+├── deny.toml
+├── rustfmt.toml
+├── clippy.toml
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml
+│   │   ├── license.yml
+│   │   ├── benchmark.yml
+│   │   ├── docs.yml
+│   │   └── release.yml
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE.md
+├── crates/
+│   ├── core/
+│   │   ├── tpt-tr-core/
+│   │   ├── tpt-tr-materials/
+│   │   ├── tpt-tr-geometry/
+│   │   └── tpt-tr-wasm/
+│   ├── structural/
+│   │   ├── tpt-tr-fem/
+│   │   ├── tpt-tr-explicit/
+│   │   ├── tpt-tr-contact/
+│   │   ├── tpt-tr-fatigue/
+│   │   ├── tpt-tr-vibration/
+│   │   └── tpt-tr-composites/
+│   ├── fluid/
+│   │   ├── tpt-tr-cfd/
+│   │   ├── tpt-tr-aerodynamics/
+│   │   ├── tpt-tr-hydrodynamics/
+│   │   └── tpt-tr-thermal/
+│   ├── optimization/
+│   │   ├── tpt-tr-topology/
+│   │   ├── tpt-tr-sizing/
+│   │   └── tpt-tr-mdo/
+│   ├── propulsion/
+│   │   ├── tpt-tr-propulsion-core/
+│   │   ├── tpt-tr-propulsion-jet/
+│   │   ├── tpt-tr-propulsion-electric/
+│   │   ├── tpt-tr-propulsion-marine/
+│   │   └── tpt-tr-propulsion-rocket/
+│   ├── aerospace/
+│   │   ├── tpt-tr-aero-flight/
+│   │   ├── tpt-tr-aero-elasticity/
+│   │   ├── tpt-tr-aero-propulsion/
+│   │   ├── tpt-tr-aero-space/
+│   │   └── tpt-tr-aero-uam/
+│   ├── automotive/
+│   │   ├── tpt-tr-auto-crash/
+│   │   ├── tpt-tr-auto-battery/
+│   │   ├── tpt-tr-auto-powertrain/
+│   │   ├── tpt-tr-auto-nvh/
+│   │   ├── tpt-tr-auto-dynamics/
+│   │   └── tpt-tr-auto-adas/
+│   ├── maritime/
+│   │   ├── tpt-tr-mar-hydro/
+│   │   ├── tpt-tr-mar-structural/
+│   │   ├── tpt-tr-mar-stability/
+│   │   ├── tpt-tr-mar-propulsion/
+│   │   └── tpt-tr-mar-offshore/
+│   ├── rail/
+│   │   ├── tpt-tr-rail-dynamics/
+│   │   ├── tpt-tr-rail-contact/
+│   │   ├── tpt-tr-rail-track/
+│   │   └── tpt-tr-rail-aero/
+│   └── space/
+│       ├── tpt-tr-space-orbital/
+│       ├── tpt-tr-space-thermal/
+│       ├── tpt-tr-space-structures/
+│       └── tpt-tr-space-propulsion/
+├── examples/
+│   ├── drone-wing-topology/
+│   ├── ev-battery-thermal/
+│   ├── car-crash-impact/
+│   ├── airfoil-cfd/
+│   ├── composite-wing-aeroelastic/
+│   ├── ship-wave-loading/
+│   ├── train-wheel-rail-contact/
+│   └── satellite-thermal-vacuum/
+├── test-data/
+│   ├── aerospace/
+│   ├── automotive/
+│   ├── maritime/
+│   ├── rail/
+│   ├── space/
+│   └── golden/
+├── benches/
+│   ├── explicit-crash.rs
+│   ├── cfd-airfoil.rs
+│   ├── topology-optimization.rs
+│   └── fatigue-cycle.rs
+├── docs/
+│   ├── book/
+│   ├── rfc/
+│   └── api/
+└── rfcs/
+    ├── 0001-unified-transport-core.md
+    ├── 0002-explicit-dynamics.md
+    ├── 0003-composite-failure.md
+    └── 0004-multidisciplinary-optimization.md
+```
+
+---
+
+## 5. Crate Taxonomy (Complete)
+
+### Domain 1: Core & Shared Physics
+
+#### `tpt-tr-core`
+
+Fundamental domain types for all transport vehicles.
+
+```rust
+pub struct Vehicle {
+    pub id: VehicleId,
+    pub vehicle_type: VehicleType,
+    pub mass_properties: MassProperties,
+    pub components: Vec<VehicleComponent>,
+    pub coordinate_system: CoordinateSystem,
+}
+
+pub enum VehicleType {
+    Aerospace { category: AerospaceCategory },
+    Automotive { category: AutomotiveCategory },
+    Maritime { category: MaritimeCategory },
+    Rail { category: RailCategory },
+    Space { category: SpaceCategory },
+}
+
+pub enum AerospaceCategory {
+    FixedWing { wing_configuration: WingConfig },
+    Rotorcraft { rotor_count: u32 },
+    Drone { rotor_count: u32, configuration: DroneConfig },
+    eVTOL { lift_cruise: bool },
+    Glider,
+    Supersonic,
+}
+
+pub enum AutomotiveCategory {
+    PassengerCar { body_style: BodyStyle },
+    Truck { axle_count: u32 },
+    Bus,
+    Motorcycle,
+    EV { battery_capacity_kwh: f64 },
+    Hybrid,
+    OffRoad,
+}
+
+pub enum MaritimeCategory {
+    CargoShip { teu_capacity: u32 },
+    Tanker { deadweight_tonnes: f64 },
+    Submarine { hull_type: HullType },
+    Ferry,
+    OffshoreVessel { vessel_type: OffshoreVesselType },
+    Sailboat,
+}
+
+pub enum RailCategory {
+    HighSpeedTrain { max_speed_kmh: f64 },
+    FreightTrain,
+    Metro,
+    Tram,
+    Monorail,
+}
+
+pub enum SpaceCategory {
+    Rocket { stages: u32 },
+    Satellite { orbit_type: OrbitType },
+    SpaceStation,
+    Probe,
+}
+
+pub struct MassProperties {
+    pub total_mass: f64,
+    pub center_of_gravity: Vector3,
+    pub inertia_tensor: Matrix3,
+    pub payload_capacity: f64,
+}
+```
+
+#### `tpt-tr-materials`
+
+Unified material database for all transport domains.
+
+```rust
+pub struct TransportMaterialDatabase {
+    materials: HashMap<MaterialId, TransportMaterial>,
+}
+
+pub struct TransportMaterial {
+    pub id: MaterialId,
+    pub name: String,
+    pub category: TransportMaterialCategory,
+    pub mechanical: MechanicalProperties,
+    pub thermal: ThermalProperties,
+    pub failure: FailureCriteria,
+    pub fatigue: FatigueProperties,
+}
+
+pub enum TransportMaterialCategory {
+    // Aerospace
+    AluminumAlloy { grade: String },       // 2024-T3, 7075-T6
+    TitaniumAlloy { grade: String },       // Ti-6Al-4V
+    NickelSuperalloy { grade: String },    // Inconel 718
+    CompositeLaminate { layup: Vec<Ply> },
+    
+    // Automotive
+    Steel { grade: SteelGrade },           // AHSS, UHSS
+    Magnesium,
+    CarbonFiber { weave: WeaveType },
+    Rubber { compound: String },
+    Foam { density: f64 },
+    
+    // Maritime
+    MarineSteel { grade: String },         // A36, DH36
+    StainlessSteel { grade: String },
+    GFRP,                                  // Glass fiber reinforced polymer
+    
+    // Space
+    RefractoryMetal { grade: String },     // Tungsten, Molybdenum
+    ThermalProtection { material: String }, // TPS tiles
+}
+
+pub struct CompositeLaminate {
+    pub plies: Vec<Ply>,
+    pub stacking_sequence: Vec<f64>,       // Ply angles in degrees
+    pub total_thickness: f64,
+}
+
+pub struct Ply {
+    pub material: CompositePlyMaterial,
+    pub thickness: f64,
+    pub angle: f64,                        // Fiber orientation angle
+}
+
+pub struct MechanicalProperties {
+    pub youngs_modulus: f64,               // Pa
+    pub poissons_ratio: f64,
+    pub shear_modulus: f64,
+    pub yield_strength: f64,               // Pa
+    pub ultimate_strength: f64,            // Pa
+    pub density: f64,                      // kg/m³
+    pub elongation_at_break: f64,
+}
+
+pub struct FatigueProperties {
+    pub sn_curve: SNCurve,
+    pub endurance_limit: f64,
+    pub fatigue_strength_coefficient: f64,
+    pub fatigue_exponent: f64,
+}
+```
+
+#### `tpt-tr-geometry`
+
+CAD import and mesh generation.
+
+```rust
+pub struct TransportMesher;
+
+impl TransportMesher {
+    pub fn import_step(path: &Path) -> Result<CadModel, GeometryError> {
+        // Import STEP AP242 with PMI
+    }
+    
+    pub fn import_stl(path: &Path) -> Result<TriangulatedMesh, GeometryError> {
+        // Import STL for rapid prototyping meshes
+    }
+    
+    pub fn generate_shell_mesh(
+        cad: &CadModel,
+        element_size: f64,
+    ) -> Result<ShellMesh, MeshError> {
+        // Generate quad-dominant shell mesh for aerospace structures
+    }
+    
+    pub fn generate_solid_mesh(
+        cad: &CadModel,
+        element_size: f64,
+    ) -> Result<SolidMesh, MeshError> {
+        // Generate hex/tet solid mesh for crash or thermal
+    }
+    
+    pub fn generate_beam_mesh(
+        skeleton: &BeamSkeleton,
+        sections: HashMap<String, BeamSection>,
+    ) -> Result<BeamMesh, MeshError> {
+        // Generate beam elements for rail, ship hull girders
+    }
+}
+
+pub enum ElementShape {
+    Tri3, Tri6,
+    Quad4, Quad8,
+    Tet4, Tet10,
+    Hex8, Hex20,
+    Wedge6, Pyramid5,
+    Beam2, Beam3,
+    Shell3, Shell4,
+}
+```
+
+---
+
+### Domain 2: Structural Mechanics (Shared)
+
+#### `tpt-tr-fem`
+
+Implicit structural FEM solver.
+
+```rust
+pub struct TransportFemSolver {
+    mesh: TransportMesh,
+    materials: TransportMaterialDatabase,
+    boundary_conditions: Vec<StructuralBC>,
+    solver_type: SolverType,
+}
+
+pub enum SolverType {
+    LinearStatic,
+    NonlinearStatic { max_iterations: u32, tolerance: f64 },
+    LinearBuckling,
+    Modal { num_modes: u32 },
+    FrequencyResponse { freq_range: (f64, f64) },
+}
+
+impl TransportFemSolver {
+    pub fn solve(&self) -> Result<StructuralResult, SolverError> {
+        match self.solver_type {
+            SolverType::LinearStatic => self.solve_linear_static(),
+            SolverType::NonlinearStatic { .. } => self.solve_nonlinear_static(),
+            SolverType::LinearBuckling => self.solve_buckling(),
+            SolverType::Modal { num_modes } => self.solve_modal(num_modes),
+            SolverType::FrequencyResponse { freq_range } => {
+                self.solve_frequency_response(freq_range)
+            }
+        }
+    }
+}
+
+pub struct StructuralResult {
+    pub displacements: Vec<Vector3>,
+    pub stresses: Vec<StressTensor>,
+    pub strains: Vec<StrainTensor>,
+    pub reactions: Vec<Vector3>,
+    pub von_mises: Vec<f64>,
+    pub max_principal_stress: Vec<f64>,
+    pub buckling_factors: Option<Vec<f64>>,
+    pub mode_shapes: Option<Vec<Vec<Vector3>>>,
+    pub natural_frequencies: Option<Vec<f64>>,
+}
+```
+
+#### `tpt-tr-explicit`
+
+Explicit dynamics for crash and impact.
+
+```rust
+pub struct ExplicitSolver {
+    mesh: TransportMesh,
+    materials: TransportMaterialDatabase,
+    contacts: Vec<ContactDefinition>,
+    time_step: f64,
+    total_time: f64,
+}
+
+pub struct ContactDefinition {
+    pub contact_type: ContactType,
+    pub master_surface: Vec<u32>,
+    pub slave_surface: Vec<u32>,
+    pub friction_coefficient: f64,
+}
+
+pub enum ContactType {
+    SurfaceToSurface,
+    NodeToSurface,
+    SelfContact,
+    TiedContact,
+    ErosionContact,
+}
+
+impl ExplicitSolver {
+    pub fn solve(&mut self) -> Result<ExplicitResult, SolverError> {
+        // Central Difference Method
+        // Explicit time integration: no matrix inversion
+        // Highly parallelizable across elements
+        
+        let mut time = 0.0;
+        while time < self.total_time {
+            // 1. Calculate internal forces from stresses
+            // 2. Calculate contact forces
+            // 3. Update accelerations: a = F / m
+            // 4. Update velocities: v += a * dt/2
+            // 5. Update displacements: u += v * dt
+            // 6. Update strains and stresses
+            // 7. Check for element erosion (failure)
+            // 8. Advance time
+            time += self.time_step;
+        }
+        
+        self.collect_results()
+    }
+    
+    pub fn critical_time_step(&self) -> f64 {
+        // dt_crit = min(element_length / wave_speed)
+        // Wave speed = sqrt(E / ρ)
+    }
+}
+
+pub struct ExplicitResult {
+    pub time_history: Vec<TimeStep>,
+    pub final_displacements: Vec<Vector3>,
+    pub final_stresses: Vec<StressTensor>,
+    pub energy_balance: EnergyBalance,
+    pub failed_elements: Vec<u32>,
+}
+
+pub struct EnergyBalance {
+    pub kinetic_energy: Vec<f64>,
+    pub internal_energy: Vec<f64>,
+    pub contact_energy: Vec<f64>,
+    pub hourglass_energy: Vec<f64>,
+    pub total_energy: Vec<f64>,
+}
+```
+
+#### `tpt-tr-fatigue`
+
+Fatigue life prediction.
+
+```rust
+pub struct FatigueAnalyzer {
+    sn_curve: SNCurve,
+    loading: FatigueLoading,
+    method: FatigueMethod,
+}
+
+pub enum FatigueMethod {
+    StressLife,          // S-N approach (high-cycle fatigue)
+    StrainLife,          // E-N approach (low-cycle fatigue)
+    CrackGrowth,         // Paris law (damage tolerance)
+}
+
+pub enum FatigueLoading {
+    ConstantAmplitude { stress_range: f64, mean_stress: f64, cycles: u64 },
+    VariableAmplitude { spectrum: Vec<(f64, u64)> },
+    Random { psd: Vec<(f64, f64)> },
+}
+
+impl FatigueAnalyzer {
+    pub fn calculate_life(&self) -> FatigueResult {
+        match self.method {
+            FatigueMethod::StressLife => self.stress_life(),
+            FatigueMethod::StrainLife => self.strain_life(),
+            FatigueMethod::CrackGrowth => self.crack_growth(),
+        }
+    }
+    
+    fn stress_life(&self) -> FatigueResult {
+        // Miner's rule: D = Σ(n_i / N_i)
+        // Failure when D >= 1.0
+        // Apply mean stress correction (Goodman, Gerber, Soderberg)
+    }
+    
+    fn crack_growth(&self) -> FatigueResult {
+        // Paris law: da/dN = C * (ΔK)^m
+        // Integrate from initial crack to critical crack
+    }
+}
+
+pub struct FatigueResult {
+    pub life_cycles: f64,
+    pub damage: f64,
+    pub critical_location: u32,
+    pub safety_factor: f64,
+}
+```
+
+#### `tpt-tr-composites`
+
+Composite laminate analysis and failure.
+
+```rust
+pub struct CompositeAnalyzer {
+    laminate: CompositeLaminate,
+    failure_criterion: CompositeFailureCriterion,
+}
+
+pub enum CompositeFailureCriterion {
+    MaximumStress,
+    MaximumStrain,
+    TsaiHill,
+    TsaiWu,
+    Hashin { fiber_tension: bool, fiber_compression: bool },
+    Puck,
+    LaRC05,
+}
+
+impl CompositeAnalyzer {
+    pub fn classical_laminate_theory(
+        &self,
+        loads: LaminateLoads,
+    ) -> LaminateResult {
+        // Calculate ABD stiffness matrix
+        // [A] = extensional stiffness
+        // [B] = coupling stiffness
+        // [D] = bending stiffness
+        
+        // Solve for mid-plane strains and curvatures
+        // Calculate ply-level stresses
+    }
+    
+    pub fn check_failure(
+        &self,
+        ply_stresses: &PlyStresses,
+    ) -> FailureResult {
+        match self.failure_criterion {
+            CompositeFailureCriterion::TsaiWu => {
+                // F1*σ1 + F2*σ2 + F11*σ1² + F22*σ2² + F66*τ12² + 2*F12*σ1*σ2 = 1
+            }
+            CompositeFailureCriterion::Hashin { .. } => {
+                // Fiber tension: (σ1/Xt)² + (τ12/S12)² = 1
+                // Fiber compression: (σ1/Xc)² = 1
+                // Matrix tension: (σ2/Yt)² + (τ12/S12)² = 1
+                // Matrix compression: (σ2/2Sc)² + [(Yc/2Sc)²-1]*(σ2/Yc) + (τ12/S12)² = 1
+            }
+            // ... other criteria
+        }
+    }
+}
+
+pub struct LaminateResult {
+    pub abd_matrix: [[f64; 6]; 6],
+    pub mid_plane_strains: [f64; 3],
+    pub curvatures: [f64; 3],
+    pub ply_stresses: Vec<PlyStresses>,
+    pub failure_indices: Vec<f64>,
+    pub first_ply_failure: Option<(u32, f64)>,
+}
+```
+
+#### `tpt-tr-vibration`
+
+Modal analysis and NVH.
+
+```rust
+pub struct VibrationAnalyzer {
+    mesh: TransportMesh,
+    materials: TransportMaterialDatabase,
+    boundary_conditions: Vec<StructuralBC>,
+}
+
+impl VibrationAnalyzer {
+    pub fn modal_analysis(
+        &self,
+        num_modes: u32,
+    ) -> ModalResult {
+        // Solve generalized eigenvalue problem:
+        // [K]{φ} = ω²[M]{φ}
+        // Using Lanczos or subspace iteration
+    }
+    
+    pub fn frequency_response(
+        &self,
+        excitation: HarmonicExcitation,
+        freq_range: (f64, f64),
+        num_points: u32,
+    ) -> FrequencyResponseResult {
+        // Calculate response at each frequency
+        // [K - ω²M + iωC]{u} = {F}
+    }
+    
+    pub fn random_vibration(
+        &self,
+        psd: PowerSpectralDensity,
+    ) -> RandomVibrationResult {
+        // Calculate RMS response from PSD input
+    }
+}
+
+pub struct ModalResult {
+    pub natural_frequencies: Vec<f64>,
+    pub mode_shapes: Vec<Vec<Vector3>>,
+    pub effective_mass: Vec<f64>,
+    pub participation_factors: Vec<f64>,
+}
+```
+
+---
+
+### Domain 3: Fluid Dynamics (Shared)
+
+#### `tpt-tr-cfd`
+
+Computational Fluid Dynamics solver.
+
+```rust
+pub struct TransportCfdSolver {
+    mesh: CfdMesh,
+    fluid_properties: FluidProperties,
+    boundary_conditions: Vec<CfdBC>,
+    turbulence_model: TurbulenceModel,
+    compressible: bool,
+}
+
+pub enum TurbulenceModel {
+    Laminar,
+    SpalartAllmaras,
+    KOmegaSST,
+    KEpsilon,
+    LES { subgrid_model: SubgridModel },
+}
+
+pub enum CfdBC {
+    InletVelocity { surface: Vec<u32>, velocity: Vector3 },
+    InletMassFlow { surface: Vec<u32>, mass_flow: f64 },
+    OutletPressure { surface: Vec<u32>, pressure: f64 },
+    Wall { surface: Vec<u32>, no_slip: bool },
+    Symmetry { surface: Vec<u32> },
+    FarField { surface: Vec<u32>, mach: f64, angle_of_attack: f64 },
+}
+
+impl TransportCfdSolver {
+    pub fn solve_steady(&self) -> Result<CfdResult, SolverError> {
+        // RANS solver with implicit time stepping
+    }
+    
+    pub fn solve_transient(
+        &self,
+        dt: f64,
+        num_steps: u32,
+    ) -> Result<CfdResult, SolverError> {
+        // URANS or LES time-accurate simulation
+    }
+}
+
+pub struct CfdResult {
+    pub velocities: Vec<Vector3>,
+    pub pressures: Vec<f64>,
+    pub temperatures: Vec<f64>,
+    pub mach_numbers: Vec<f64>,
+    pub wall_shear_stress: Vec<Vector3>,
+    pub forces: AerodynamicForces,
+}
+
+pub struct AerodynamicForces {
+    pub lift: f64,
+    pub drag: f64,
+    pub side_force: f64,
+    pub pitch_moment: f64,
+    pub roll_moment: f64,
+    pub yaw_moment: f64,
+}
+```
+
+#### `tpt-tr-aerodynamics`
+
+Aerodynamic analysis specific to aerospace and automotive.
+
+```rust
+pub struct AerodynamicsAnalyzer {
+    vehicle: Vehicle,
+    flight_condition: FlightCondition,
+}
+
+pub struct FlightCondition {
+    pub mach: f64,
+    pub altitude: f64,
+    pub angle_of_attack: f64,
+    pub sideslip_angle: f64,
+    pub reynolds_number: f64,
+}
+
+impl AerodynamicsAnalyzer {
+    pub fn calculate_coefficients(
+        &self,
+        cfd_result: &CfdResult,
+    ) -> AerodynamicCoefficients {
+        // CL, CD, Cm from surface pressure integration
+    }
+    
+    pub fn stability_derivatives(
+        &self,
+        perturbation: StabilityPerturbation,
+    ) -> StabilityDerivatives {
+        // Calculate dCL/dα, dCm/dα, dCL/dq, etc.
+    }
+    
+    pub fn drag_buildup(&self) -> DragBuildup {
+        // Parasite drag, induced drag, wave drag
+    }
+}
+
+pub struct AerodynamicCoefficients {
+    pub cl: f64,
+    pub cd: f64,
+    pub cm: f64,
+    pub cy: f64,
+    pub cl_roll: f64,
+    pub cn_yaw: f64,
+}
+```
+
+#### `tpt-tr-hydrodynamics`
+
+Hydrodynamic analysis for maritime and offshore.
+
+```rust
+pub struct HydrodynamicsAnalyzer {
+    hull: HullGeometry,
+    sea_state: SeaState,
+    speed: f64,
+}
+
+pub struct SeaState {
+    pub spectrum_type: WaveSpectrum,
+    pub significant_wave_height: f64,
+    pub peak_period: f64,
+    pub direction: f64,
+}
+
+pub enum WaveSpectrum {
+    JONSWAP { gamma: f64 },
+    PiersonMoskowitz,
+    Bretschneider,
+}
+
+impl HydrodynamicsAnalyzer {
+    pub fn wave_loading(
+        &self,
+        frequency: f64,
+    ) -> WaveLoads {
+        // Morison's equation for slender members
+        // F = ρ*Cm*V*dU/dt + 0.5*ρ*Cd*A*|U|*U
+    }
+    
+    pub fn resistance_prediction(&self) -> ResistanceResult {
+        // Holtrop-Mennen method
+        // Friction + residuary + wave-making resistance
+    }
+    
+    pub fn seakeeping(&self) -> SeakeepingResult {
+        // RAOs (Response Amplitude Operators)
+        // Heave, pitch, roll, surge, sway, yaw
+    }
+}
+
+pub struct WaveLoads {
+    pub inertia_force: Vector3,
+    pub drag_force: Vector3,
+    pub total_force: Vector3,
+    pub moment: Vector3,
+}
+```
+
+#### `tpt-tr-thermal`
+
+Conjugate heat transfer for all transport domains.
+
+```rust
+pub struct TransportThermalSolver {
+    mesh: TransportMesh,
+    materials: TransportMaterialDatabase,
+    thermal_bcs: Vec<ThermalBC>,
+    fluid_domain: Option<CfdMesh>,
+}
+
+pub enum ThermalBC {
+    FixedTemperature { nodes: Vec<u32>, temp: f64 },
+    HeatFlux { surface: Vec<u32>, flux: f64 },
+    Convection { surface: Vec<u32>, h: f64, t_ambient: f64 },
+    Radiation { surface: Vec<u32>, emissivity: f64, t_surroundings: f64 },
+    HeatSource { nodes: Vec<u32>, power: f64 },
+}
+
+impl TransportThermalSolver {
+    pub fn solve_steady(&self) -> ThermalResult {
+        // Conduction in solid + convection in fluid
+    }
+    
+    pub fn solve_transient(
+        &self,
+        t_end: f64,
+        dt: f64,
+    ) -> ThermalResult {
+        // Time-dependent thermal analysis
+    }
+    
+    pub fn conjugate_heat_transfer(
+        &self,
+        cfd_solver: &TransportCfdSolver,
+    ) -> ThermalResult {
+        // Coupled solid-fluid thermal analysis
+    }
+}
+```
+
+---
+
+### Domain 4: Optimization (Shared)
+
+#### `tpt-tr-topology`
+
+Topology optimization for lightweighting.
+
+```rust
+pub struct TopologyOptimizer {
+    mesh: TransportMesh,
+    design_space: Vec<bool>,
+    objective: TopologyObjective,
+    constraints: Vec<TopologyConstraint>,
+    method: TopologyMethod,
+}
+
+pub enum TopologyMethod {
+    SIMP { penalization: f64 },
+    LevelSet,
+    ESO { rejection_rate: f64 },
+    BESO { evolution_rate: f64 },
+}
+
+pub enum TopologyObjective {
+    MinimizeCompliance,
+    MaximizeStiffness,
+    MinimizeMass { volume_fraction: f64 },
+    MaximizeNaturalFrequency { mode: u32 },
+}
+
+pub enum TopologyConstraint {
+    VolumeFraction { max: f64 },
+    Displacement { node: u32, direction: Direction, max: f64 },
+    Stress { max: f64 },
+    Frequency { min: f64 },
+    Manufacturing { symmetry: bool, overhang_angle: f64 },
+}
+
+impl TopologyOptimizer {
+    pub fn optimize(
+        &mut self,
+        max_iterations: u32,
+        convergence_tolerance: f64,
+    ) -> TopologyResult {
+        match self.method {
+            TopologyMethod::SIMP { penalization } => {
+                self.simp_optimize(penalization, max_iterations, convergence_tolerance)
+            }
+            TopologyMethod::BESO { evolution_rate } => {
+                self.beso_optimize(evolution_rate, max_iterations)
+            }
+            // ... other methods
+        }
+    }
+    
+    fn simp_optimize(
+        &mut self,
+        penalization: f64,
+        max_iterations: u32,
+        tolerance: f64,
+    ) -> TopologyResult {
+        // 1. Initialize densities (uniform volume fraction)
+        // 2. Solve FEM with penalized densities
+        // 3. Calculate sensitivity (compliance derivative)
+        // 4. Update densities using optimality criteria
+        // 5. Apply density filtering (mesh-independence)
+        // 6. Check convergence
+        // 7. Repeat
+    }
+}
+
+pub struct TopologyResult {
+    pub densities: Vec<f64>,
+    pub compliance: f64,
+    pub volume_fraction: f64,
+    pub iterations: u32,
+    pub converged: bool,
+}
+```
+
+#### `tpt-tr-mdo`
+
+Multidisciplinary Design Optimization.
+
+```rust
+pub struct MdoOptimizer {
+    disciplines: Vec<Discipline>,
+    coupling: CouplingStrategy,
+}
+
+pub enum Discipline {
+    Aerodynamics { solver: TransportCfdSolver },
+    Structures { solver: TransportFemSolver },
+    Propulsion { solver: PropulsionAnalyzer },
+    Thermal { solver: TransportThermalSolver },
+}
+
+pub enum CouplingStrategy {
+    Sequential { order: Vec<DisciplineId> },
+    Simultaneous,
+    GaussSeidel { max_iterations: u32 },
+}
+
+impl MdoOptimizer {
+    pub fn aero_structural_optimization(
+        &self,
+        flight_condition: FlightCondition,
+        structural_loads: Vec<LoadCase>,
+    ) -> MdoResult {
+        // Iterate between CFD and FEM until convergence
+        // Aero loads → Structural deformation → Updated aero shape
+    }
+}
+```
+
+---
+
+### Domain 5: Propulsion (Shared)
+
+#### `tpt-tr-propulsion-core`
+
+Unified propulsion analysis.
+
+```rust
+pub struct PropulsionSystem {
+    pub propulsion_type: PropulsionType,
+    pub power_rating: f64,
+    pub efficiency: f64,
+}
+
+pub enum PropulsionType {
+    JetEngine { engine_type: JetEngineType },
+    PistonEngine { cylinders: u32, displacement: f64 },
+    ElectricMotor { motor_type: ElectricMotorType },
+    RocketEngine { propellant: PropellantType },
+    MarineEngine { engine_type: MarineEngineType },
+    Hybrid { primary: Box<PropulsionType>, secondary: Box<PropulsionType> },
+}
+
+pub enum JetEngineType {
+    Turbojet,
+    Turbofan { bypass_ratio: f64 },
+    Turboprop,
+    Turboshaft,
+    Ramjet,
+    Scramjet,
+}
+
+pub enum ElectricMotorType {
+    PMSM,           // Permanent Magnet Synchronous Motor
+    Induction,
+    BrushlessDC,
+    SwitchedReluctance,
+}
+
+pub enum PropellantType {
+    LiquidHydrogen,
+    RP1,
+    Methane,
+    SolidComposite,
+}
+```
+
+#### `tpt-tr-propulsion-jet`
+
+Jet engine thermodynamic cycle analysis.
+
+```rust
+pub struct JetEngineAnalyzer {
+    engine_type: JetEngineType,
+    flight_condition: FlightCondition,
+}
+
+impl JetEngineAnalyzer {
+    pub fn thermodynamic_cycle(
+        &self,
+        throttle: f64,
+    ) -> CycleResult {
+        // Calculate station properties:
+        // Station 0: Freestream
+        // Station 1: Inlet
+        // Station 2: Compressor inlet
+        // Station 3: Compressor outlet
+        // Station 4: Combustor outlet
+        // Station 5: Turbine outlet
+        // Station 6: Nozzle
+        
+        // Brayton cycle analysis
+    }
+    
+    pub fn thrust_specific_fuel_consumption(
+        &self,
+        cycle: &CycleResult,
+    ) -> f64 {
+        // TSFC = fuel_flow / thrust
+    }
+}
+
+pub struct CycleResult {
+    pub thrust: f64,
+    pub fuel_flow: f64,
+    pub tsfc: f64,
+    pub thermal_efficiency: f64,
+    pub propulsive_efficiency: f64,
+    pub overall_efficiency: f64,
+    pub station_properties: Vec<StationProperties>,
+}
+```
+
+#### `tpt-tr-propulsion-electric`
+
+Electric propulsion for EVs, eVTOL, drones.
+
+```rust
+pub struct ElectricPropulsionAnalyzer {
+    motor: ElectricMotor,
+    battery: BatteryPack,
+    controller: MotorController,
+}
+
+pub struct ElectricMotor {
+    pub motor_type: ElectricMotorType,
+    pub peak_power_kw: f64,
+    pub continuous_power_kw: f64,
+    pub peak_torque_nm: f64,
+    pub max_rpm: f64,
+    pub efficiency_map: EfficiencyMap,
+}
+
+pub struct BatteryPack {
+    pub capacity_kwh: f64,
+    pub voltage: f64,
+    pub cells: Vec<BatteryCell>,
+    pub thermal_model: BatteryThermalModel,
+}
+
+impl ElectricPropulsionAnalyzer {
+    pub fn range_estimation(
+        &self,
+        drive_cycle: DriveCycle,
+        vehicle_mass: f64,
+        aero_drag: f64,
+        rolling_resistance: f64,
+    ) -> RangeResult {
+        // Calculate energy consumption over drive cycle
+        // Estimate range based on battery capacity
+    }
+    
+    pub fn motor_efficiency_at_operating_point(
+        &self,
+        torque: f64,
+        speed: f64,
+    ) -> f64 {
+        // Interpolate efficiency map
+    }
+}
+```
+
+---
+
+### Domain 6: Aerospace (Specific)
+
+#### `tpt-tr-aero-flight`
+
+Flight dynamics and stability.
+
+```rust
+pub struct FlightDynamics {
+    aircraft: AircraftModel,
+    flight_condition: FlightCondition,
+}
+
+pub struct AircraftModel {
+    pub mass: f64,
+    pub inertia: Matrix3,
+    pub aero_coefficients: AerodynamicCoefficients,
+    pub stability_derivatives: StabilityDerivatives,
+    pub propulsion: PropulsionSystem,
+}
+
+impl FlightDynamics {
+    pub fn trim_analysis(
+        &self,
+        altitude: f64,
+        airspeed: f64,
+    ) -> TrimResult {
+        // Find elevator, aileron, rudder, throttle for equilibrium
+    }
+    
+    pub fn longitudinal_modes(&self) -> LongitudinalModes {
+        // Phugoid and short-period modes
+        // Eigenvalue analysis of A_longitudinal matrix
+    }
+    
+    pub fn lateral_modes(&self) -> LateralModes {
+        // Dutch roll, roll subsidence, spiral modes
+    }
+}
+
+pub struct StabilityDerivatives {
+    pub cl_alpha: f64,      // dCL/dα
+    pub cd_alpha: f64,      // dCD/dα
+    pub cm_alpha: f64,      // dCm/dα
+    pub cm_q: f64,          // dCm/dq (pitch damping)
+    pub cm_delta_e: f64,    // dCm/dδe (elevator authority)
+    pub cy_beta: f64,       // dCY/dβ
+    pub cn_beta: f64,       // dCn/dβ (weathercock stability)
+    pub cl_p: f64,          // dCl/dp (roll damping)
+    pub cn_r: f64,          // dCn/dr (yaw damping)
+}
+```
+
+#### `tpt-tr-aero-elasticity`
+
+Aeroelastic analysis (flutter, divergence).
+
+```rust
+pub struct AeroelasticAnalyzer {
+    structural_model: TransportFemSolver,
+    aerodynamic_model: AerodynamicsAnalyzer,
+    coupling: FsiCoupling,
+}
+
+impl AeroelasticAnalyzer {
+    pub fn flutter_analysis(
+        &self,
+        speed_range: (f64, f64),
+        num_speeds: u32,
+    ) -> FlutterResult {
+        // V-g method or p-k method
+        // Find flutter speed where damping becomes negative
+    }
+    
+    pub fn divergence_analysis(
+        &self,
+        dynamic_pressure_range: (f64, f64),
+    ) -> DivergenceResult {
+        // Find divergence dynamic pressure
+        // Where aerodynamic moment exceeds structural stiffness
+    }
+    
+    pub fn static_aeroelastic(
+        &self,
+        flight_condition: FlightCondition,
+    ) -> AeroelasticResult {
+        // Iterate between structural deformation and aero loads
+        // Until convergence
+    }
+}
+
+pub struct FlutterResult {
+    pub flutter_speed: f64,
+    pub flutter_frequency: f64,
+    pub flutter_mode: Vec<Vector3>,
+    pub vg_diagram: Vec<(f64, f64, f64)>,  // (speed, frequency, damping)
+}
+```
+
+#### `tpt-tr-aero-space`
+
+Spacecraft and launch vehicle analysis.
+
+```rust
+pub struct SpacecraftAnalyzer {
+    spacecraft: SpacecraftModel,
+    mission: MissionProfile,
+}
+
+pub struct SpacecraftModel {
+    pub mass: f64,
+    pub inertia: Matrix3,
+    pub propulsion: PropulsionSystem,
+    pub thermal_control: ThermalControlSystem,
+    pub power_system: PowerSystem,
+}
+
+pub struct MissionProfile {
+    pub orbit_type: OrbitType,
+    pub altitude_km: f64,
+    pub inclination_deg: f64,
+    pub mission_duration_days: f64,
+}
+
+pub enum OrbitType {
+    LEO,
+    MEO,
+    GEO,
+    SSO,
+    HEO,
+    Lunar,
+    Interplanetary,
+}
+
+impl SpacecraftAnalyzer {
+    pub fn delta_v_budget(&self) -> DeltaVResult {
+        // Tsiolkovsky rocket equation: Δv = Isp * g0 * ln(m0/mf)
+    }
+    
+    pub fn orbital_maneuver(
+        &self,
+        maneuver_type: ManeuverType,
+    ) -> ManeuverResult {
+        // Hohmann transfer, bi-elliptic, plane change
+    }
+    
+    pub fn thermal_vacuum_analysis(
+        &self,
+        orbit_position: f64,
+    ) -> ThermalVacuumResult {
+        // Spacecraft thermal balance in vacuum
+        // Solar radiation + albedo + earth IR + internal heat
+    }
+}
+```
+
+#### `tpt-tr-aero-uam`
+
+Urban Air Mobility (eVTOL, drones).
+
+```rust
+pub struct UamAnalyzer {
+    vehicle: UamVehicle,
+}
+
+pub struct UamVehicle {
+    pub configuration: UamConfiguration,
+    pub rotors: Vec<Rotor>,
+    pub battery: BatteryPack,
+    pub empty_mass: f64,
+    pub payload_mass: f64,
+}
+
+pub enum UamConfiguration {
+    Multicopter { rotors: u32 },
+    LiftPlusCruise { lift_rotors: u32, cruise_prop: u32 },
+    Tiltrotor,
+    Tiltwing,
+    VectoredThrust,
+}
+
+impl UamAnalyzer {
+    pub fn hover_power(&self) -> HoverPowerResult {
+        // Momentum theory: P = T^(3/2) / sqrt(2*ρ*A)
+        // Include hover induced power, profile power
+    }
+    
+    pub fn endurance(
+        &self,
+        payload: f64,
+        battery_capacity_kwh: f64,
+    ) -> EnduranceResult {
+        // Calculate hover + cruise + reserve endurance
+    }
+    
+    pub fn noise_prediction(
+        &self,
+        observer_position: Vector3,
+    ) -> NoiseResult {
+        // BVI noise, broadband noise, tonal noise
+    }
+}
+```
+
+---
+
+### Domain 7: Automotive (Specific)
+
+#### `tpt-tr-auto-crash`
+
+Crash safety and occupant protection.
+
+```rust
+pub struct CrashAnalyzer {
+    vehicle: VehicleModel,
+    crash_config: CrashConfiguration,
+}
+
+pub enum CrashConfiguration {
+    FrontalImpact { speed_kmh: f64, overlap: f64, barrier: BarrierType },
+    SideImpact { speed_kmh: f64, barrier: BarrierType },
+    RearImpact { speed_kmh: f64 },
+    Rollover,
+    PoleImpact { speed_kmh: f64, angle_deg: f64 },
+    PedestrianImpact { speed_kmh: f64 },
+}
+
+pub enum BarrierType {
+    RigidWall,
+    DeformableBarrier { stiffness: f64 },
+    MovingDeformableBarrier { mass: f64 },
+}
+
+impl CrashAnalyzer {
+    pub fn simulate(&self) -> CrashResult {
+        // Run explicit dynamics simulation
+        // Track intrusion, acceleration, energy absorption
+    }
+    
+    pub fn calculate_intrusion(&self) -> IntrusionResult {
+        // Measure deformation at occupant compartment
+    }
+    
+    pub fn occupant_acceleration(&self) -> AccelerationResult {
+        // Calculate HIC (Head Injury Criterion)
+        // Chest acceleration, femur load
+    }
+}
+
+pub struct CrashResult {
+    pub energy_balance: EnergyBalance,
+    pub intrusion: IntrusionResult,
+    pub acceleration: AccelerationResult,
+    pub failed_components: Vec<u32>,
+    pub force_displacement: Vec<(f64, f64)>,
+}
+
+pub struct AccelerationResult {
+    pub head_acceleration_g: Vec<f64>,
+    pub hic15: f64,
+    pub chest_acceleration_g: f64,
+    pub femur_load_kn: f64,
+}
+```
+
+#### `tpt-tr-auto-battery`
+
+EV battery thermal management.
+
+```rust
+pub struct BatteryThermalAnalyzer {
+    pack: BatteryPack,
+    cooling_system: CoolingSystem,
+}
+
+pub enum CoolingSystem {
+    AirCooled { flow_rate: f64 },
+    LiquidCooled { coolant: CoolantType, flow_rate: f64 },
+    RefrigerantCooled { refrigerant: String },
+    PhaseChangeMaterial { pcm: String },
+}
+
+impl BatteryThermalAnalyzer {
+    pub fn steady_state_thermal(
+        &self,
+        discharge_rate: f64,
+        ambient_temp: f64,
+    ) -> BatteryThermalResult {
+        // Calculate temperature distribution in pack
+    }
+    
+    pub fn thermal_runaway_propagation(
+        &self,
+        failed_cell_index: u32,
+    ) -> ThermalRunawayResult {
+        // Simulate heat propagation from failed cell
+        // Predict if adjacent cells reach onset temperature
+    }
+    
+    pub fn cooling_design_optimization(
+        &self,
+        max_cell_temp: f64,
+        max_temp_gradient: f64,
+    ) -> CoolingDesignResult {
+        // Optimize cooling plate design, flow rate
+    }
+}
+
+pub struct BatteryThermalResult {
+    pub cell_temperatures: Vec<f64>,
+    pub max_temp: f64,
+    pub min_temp: f64,
+    pub temp_gradient: f64,
+    pub cooling_power: f64,
+}
+
+pub struct ThermalRunawayResult {
+    pub propagation_time: f64,
+    pub affected_cells: Vec<u32>,
+    pub max_pack_temp: f64,
+    pub venting_time: f64,
+}
+```
+
+#### `tpt-tr-auto-dynamics`
+
+Vehicle dynamics and handling.
+
+```rust
+pub struct VehicleDynamics {
+    vehicle: VehicleModel,
+    tires: TireModel,
+    suspension: SuspensionModel,
+}
+
+pub enum TireModel {
+    PacejkaMagicFormula { coefficients: PacejkaCoefficients },
+    Linear { cornering_stiffness: f64 },
+}
+
+impl VehicleDynamics {
+    pub fn steady_state_cornering(
+        &self,
+        lateral_acceleration: f64,
+    ) -> HandlingResult {
+        // Calculate understeer gradient, slip angles
+    }
+    
+    pub fn transient_response(
+        &self,
+        steering_input: SteeringInput,
+    ) -> TransientResult {
+        // Yaw rate response, lateral acceleration
+    }
+    
+    pub fn ride_comfort(
+        &self,
+        road_profile: RoadProfile,
+    ) -> RideResult {
+        // Calculate RMS acceleration at seat
+        // ISO 2631 weighted acceleration
+    }
+}
+```
+
+---
+
+### Domain 8: Maritime (Specific)
+
+#### `tpt-tr-mar-hydro`
+
+Maritime hydrodynamics.
+
+```rust
+pub struct MaritimeHydrodynamics {
+    hull: HullGeometry,
+    sea_state: SeaState,
+    speed_knots: f64,
+}
+
+impl MaritimeHydrodynamics {
+    pub fn resistance_prediction(&self) -> ResistanceResult {
+        // Holtrop-Mennen method
+        // R_total = R_friction + R_wave + R_viscous + R_appendage
+    }
+    
+    pub fn propulsion_point(
+        &self,
+        propeller: Propeller,
+    ) -> PropulsionPoint {
+        // Match engine power to hull resistance
+    }
+    
+    pub fn seakeeping_raos(
+        &self,
+        frequencies: Vec<f64>,
+    ) -> Vec<RaoResult> {
+        // Response Amplitude Operators for 6 DOF
+    }
+}
+
+pub struct ResistanceResult {
+    pub total_resistance_n: f64,
+    pub friction_resistance_n: f64,
+    pub wave_resistance_n: f64,
+    pub viscous_resistance_n: f64,
+    pub effective_power_w: f64,
+    pub froude_number: f64,
+}
+```
+
+#### `tpt-tr-mar-stability`
+
+Ship stability and intact/damage stability.
+
+```rust
+pub struct ShipStability {
+    hull: HullGeometry,
+    loading_condition: LoadingCondition,
+}
+
+impl ShipStability {
+    pub fn intact_stability(&self) -> IntactStabilityResult {
+        // Calculate GZ curve (righting arm vs heel angle)
+        // Check IMO/flag state criteria
+    }
+    
+    pub fn damage_stability(
+        &self,
+        damage_scenario: DamageScenario,
+    ) -> DamageStabilityResult {
+        // Calculate residual stability after flooding
+    }
+    
+    pub fn trim_and_heel(
+        &self,
+        loading: LoadingCondition,
+    ) -> TrimHeelResult {
+        // Calculate equilibrium draft, trim, heel
+    }
+}
+
+pub struct IntactStabilityResult {
+    pub gz_curve: Vec<(f64, f64)>,  // (heel_angle, GZ)
+    pub metacentric_height_gm: f64,
+    pub area_under_gz_curve: f64,
+    pub max_gz: f64,
+    pub angle_of_max_gz: f64,
+    pub angle_of_vanishing_stability: f64,
+    pub imo_criteria_met: bool,
+}
+```
+
+---
+
+### Domain 9: Rail (Specific)
+
+#### `tpt-tr-rail-dynamics`
+
+Rail vehicle dynamics.
+
+```rust
+pub struct RailVehicleDynamics {
+    vehicle: RailVehicle,
+    track: TrackModel,
+    speed_kmh: f64,
+}
+
+pub struct RailVehicle {
+    pub car_body: RigidBody,
+    pub bogies: Vec<Bogie>,
+    pub wheelsets: Vec<Wheelset>,
+    pub suspension: SuspensionModel,
+}
+
+pub struct TrackModel {
+    pub rail_profile: RailProfile,
+    pub sleeper_spacing: f64,
+    pub ballast_stiffness: f64,
+    pub irregularity: TrackIrregularity,
+}
+
+impl RailVehicleDynamics {
+    pub fn hunting_stability(
+        &self,
+        speed_range: (f64, f64),
+    ) -> HuntingResult {
+        // Find critical hunting speed
+        // Eigenvalue analysis of wheelset-bogie system
+    }
+    
+    pub fn curving_analysis(
+        &self,
+        curve_radius: f64,
+        cant: f64,
+    ) -> CurvingResult {
+        // Calculate wheel-rail forces in curves
+        // Flange contact, wear index
+    }
+    
+    pub fn ride_quality(
+        &self,
+        track_irregularity: TrackIrregularity,
+    ) -> RideQualityResult {
+        // Calculate Sperling index, ISO 2631
+    }
+}
+
+pub struct HuntingResult {
+    pub critical_speed_kmh: f64,
+    pub hunting_frequency_hz: f64,
+    pub mode_shape: Vec<Vector3>,
+}
+```
+
+#### `tpt-tr-rail-contact`
+
+Wheel-rail contact mechanics.
+
+```rust
+pub struct WheelRailContact {
+    wheel_profile: WheelProfile,
+    rail_profile: RailProfile,
+    contact_model: ContactModel,
+}
+
+pub enum ContactModel {
+    Hertzian,
+    Kalker { creep_coefficients: KalkerCoefficients },
+    NonHertzian,
+}
+
+impl WheelRailContact {
+    pub fn contact_geometry(
+        &self,
+        lateral_displacement: f64,
+        yaw_angle: f64,
+    ) -> ContactGeometry {
+        // Find contact point(s) on wheel and rail
+        // Calculate contact ellipse/patch
+    }
+    
+    pub fn creep_forces(
+        &self,
+        creepages: (f64, f64, f64),
+        normal_force: f64,
+    ) -> CreepForces {
+        // Kalker's theory for tangential forces
+        // Longitudinal, lateral, spin creep forces
+    }
+    
+    pub fn wear_prediction(
+        &self,
+        contact_stresses: ContactStresses,
+        sliding_distance: f64,
+    ) -> WearResult {
+        // Archard's wear law
+        // Tγ (wear index) calculation
+    }
+}
+
+pub struct CreepForces {
+    pub longitudinal: f64,
+    pub lateral: f64,
+    pub spin_moment: f64,
+}
+```
+
+---
+
+### Domain 10: Space (Specific)
+
+#### `tpt-tr-space-orbital`
+
+Orbital mechanics.
+
+```rust
+pub struct OrbitalMechanics {
+    gravitational_parameter: f64,  // μ = GM
+}
+
+impl OrbitalMechanics {
+    pub fn hohmann_transfer(
+        &self,
+        r1: f64,
+        r2: f64,
+    ) -> TransferResult {
+        // Calculate Δv for Hohmann transfer
+        // Δv1 = sqrt(μ/r1) * (sqrt(2*r2/(r1+r2)) - 1)
+        // Δv2 = sqrt(μ/r2) * (1 - sqrt(2*r1/(r1+r2)))
+    }
+    
+    pub fn bi_elliptic_transfer(
+        &self,
+        r1: f64,
+        r2: f64,
+        rb: f64,
+    ) -> TransferResult {
+        // Bi-elliptic transfer (more efficient for large ratio)
+    }
+    
+    pub fn plane_change(
+        &self,
+        velocity: f64,
+        inclination_change: f64,
+    ) -> f64 {
+        // Δv = 2 * v * sin(Δi/2)
+    }
+    
+    pub fn orbital_elements(
+        &self,
+        position: Vector3,
+        velocity: Vector3,
+    ) -> OrbitalElements {
+        // Convert state vector to Keplerian elements
+    }
+}
+
+pub struct OrbitalElements {
+    pub semi_major_axis: f64,
+    pub eccentricity: f64,
+    pub inclination: f64,
+    pub raan: f64,
+    pub argument_of_perigee: f64,
+    pub true_anomaly: f64,
+}
+```
+
+#### `tpt-tr-space-thermal`
+
+Spacecraft thermal analysis in vacuum.
+
+```rust
+pub struct SpaceThermalAnalyzer {
+    spacecraft: SpacecraftModel,
+    orbit: OrbitalElements,
+    sun_vector: Vector3,
+}
+
+impl SpaceThermalAnalyzer {
+    pub fn thermal_balance(
+        &self,
+        orbit_position: f64,
+    ) -> SpaceThermalResult {
+        // Calculate heat inputs:
+        // - Direct solar radiation
+        // - Albedo (reflected solar)
+        // - Planetary infrared
+        // - Internal dissipation
+        
+        // Calculate heat rejection:
+        // - Radiation to deep space
+        // - Radiator performance
+    }
+    
+    pub fn eclipse_analysis(
+        &self,
+        eclipse_duration: f64,
+    ) -> EclipseThermalResult {
+        // Battery heater power during eclipse
+        // Minimum temperature prediction
+    }
+}
+
+pub struct SpaceThermalResult {
+    pub node_temperatures: Vec<f64>,
+    pub max_temp: f64,
+    pub min_temp: f64,
+    pub radiator_heat_rejection: f64,
+    pub heater_power: f64,
+}
+```
+
+---
+
+## 6. WASM Integration
+
+`tpt-tr-wasm` compiles the entire transport simulation stack to WebAssembly.
+
+```rust
+#[wasm_bindgen]
+pub struct WasmTransportSolver {
+    solver: TransportSolver,
+}
+
+#[wasm_bindgen]
+impl WasmTransportSolver {
+    #[wasm_bindgen(constructor)]
+    pub fn new(vehicle_json: &str, config_json: &str) -> WasmTransportSolver {
+        // Parse vehicle definition, create solver
+        // All done client-side, no cloud upload
+    }
+    
+    pub fn solve_static(&self) -> WasmStructuralResult {
+        // Run FEM in browser
+    }
+    
+    pub fn solve_crash(&self) -> WasmCrashResult {
+        // Run explicit dynamics in browser
+    }
+    
+    pub fn topology_optimize(&self) -> WasmTopologyResult {
+        // Run topology optimization in browser
+    }
+}
+
+#[wasm_bindgen]
+pub struct WasmAerodynamics {
+    cfd: TransportCfdSolver,
+}
+
+#[wasm_bindgen]
+impl WasmAerodynamics {
+    pub fn calculate_drag(&self, mesh_data: &[f64]) -> f64 {
+        // Calculate drag coefficient in browser
+    }
+}
+```
+
+**WASM Use Cases:**
+- **Browser-based topology optimization:** Engineer uploads CAD, sees optimized structure in seconds.
+- **Real-time crash feedback:** Designer adjusts geometry, sees crash energy absorption instantly.
+- **IP protection:** OEM CAD geometry never leaves firewall.
+- **Edge computing:** Run simulations on factory floor tablets without cloud dependency.
+
+---
+
+## 7. MIT Chain Enforcement
+
+### `deny.toml`
+
+```toml
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0"
+]
+
+copyleft = "deny"
+unlicensed = "deny"
+allow-osi-fsf-free = "neither"
+```
+
+### License Traps to Avoid
+
+| Domain | GPL/Proprietary Trap | MIT Solution |
+|---|---|---|
+| FEM Solvers | CalculiX (GPL), Code_Aster (GPL), Abaqus (prop) | Pure Rust FEM via `tpt-fem` |
+| CFD | OpenFOAM (GPL), Fluent (prop) | Pure Rust CFD via `tpt-science` |
+| Crash | LS-DYNA (prop), Pam-Crash (prop) | Pure Rust explicit via `tpt-fem` |
+| Mesh Generation | Gmsh (GPL), Netgen (LGPL) | Custom hex/tet meshing |
+| Composites | ESAComp (prop), CompMech (academic) | Clean-room laminate theory |
+| Aerodynamics | XFOIL (GPL), AVL (GPL) | Clean-room panel methods / CFD |
+| Flight Dynamics | JSBSim (LGPL), FlightGear (GPL) | Clean-room 6-DOF solver |
+| Maritime | OrcaFlex (prop), Sesam (prop) | Clean-room Morison / potential flow |
+| Rail | SIMPACK (prop), Vampire (prop) | Clean-room multibody dynamics |
+
+---
+
+## 8. Testing & Validation Strategy
+
+### Verification & Validation (V&V)
+
+```rust
+#[cfg(test)]
+mod verification_tests {
+    use super::*;
+    
+    #[test]
+    fn test_cantilever_beam_deflection() {
+        // Compare FEM result to analytical Euler-Bernoulli beam theory
+        // δ = PL³ / (3EI)
+    }
+    
+    #[test]
+    fn test_plate_buckling() {
+        // Compare to analytical critical buckling stress
+        // σ_cr = k * π² * E / (12 * (1-ν²)) * (t/b)²
+    }
+    
+    #[test]
+    fn test_airfoil_lift_coefficient() {
+        // Compare CFD result to NACA 0012 experimental data
+    }
+    
+    #[test]
+    fn test_crash_energy_conservation() {
+        // Verify energy balance in explicit dynamics
+        // Kinetic + Internal + Contact = Total (constant)
+    }
+}
+```
+
+### Benchmark Models
+
+```text
+test-data/golden/
+├── aerospace/
+│   ├── cantilever_wing_bending.json
+│   ├── fuselage_pressure_vessel.json
+│   ├── composite_laminate_failure.json
+│   └── airfoil_cfd_lift_drag.json
+├── automotive/
+│   ├── frontal_crash_ncac.json
+│   ├── ev_battery_thermal.json
+│   └── suspension_modal_analysis.json
+├── maritime/
+│   ├── ship_resistance_holtrop.json
+│   ├── wave_loading_morison.json
+│   └── intact_stability_gz.json
+├── rail/
+│   ├── wheel_rail_contact_hertz.json
+│   ├── hunting_stability.json
+│   └── track_irregularity_ride.json
+└── space/
+    ├── hohmann_transfer_deltav.json
+    ├── spacecraft_thermal_balance.json
+    └── solar_panel_vibration.json
+```
+
+### Validation Standards
+
+- **Aerospace:** NAFEMS benchmarks, NASA TMR, ASTM D3039 (composites)
+- **Automotive:** NCAP, FMVSS, ISO 26262, UN GTR 20 (battery)
+- **Maritime:** IMO SOLAS, DNV GL rules, Lloyd's Register
+- **Rail:** EN 14363 (ride quality), UIC 518 (hunting), EN 13979 (wheels)
+- **Space:** ECSS standards, NASA-STD-5001 (structures)
+
+---
+
+## 9. Open Source Community & Contribution
+
+### Contribution Workflow
+
+```text
+1. Fork repository
+2. Create feature branch: `feature/aero-elasticity`
+3. Write code + tests
+4. Run `cargo fmt`, `cargo clippy`, `cargo test`
+5. Run `cargo deny check licenses`
+6. Submit PR with DCO sign-off
+7. RFC discussion for new physics models
+8. Merge after 2 approvals
+```
+
+### RFC Process
+
+New physics models or major API changes require an RFC:
+
+```text
+rfcs/
+├── 0001-unified-transport-core.md
+├── 0002-explicit-dynamics.md
+├── 0003-composite-failure.md
+├── 0004-multidisciplinary-optimization.md
+├── 0005-battery-thermal-runaway.md
+└── 0006-wheel-rail-contact.md
+```
+
+---
+
+## 10. Phased Delivery Plan
+
+### Phase 1: Foundation (Months 1-3)
+- `tpt-tr-core`, `tpt-tr-materials`, `tpt-tr-geometry`
+- Basic FEM solver (`tpt-tr-fem`)
+- **Milestone:** Cantilever beam stress analysis
+
+### Phase 2: Structural Mechanics (Months 4-6)
+- `tpt-tr-explicit` (explicit dynamics core)
+- `tpt-tr-contact` (frictional contact)
+- `tpt-tr-fatigue` (S-N, strain-life)
+- **Milestone:** Simple crash impact simulation
+
+### Phase 3: Fluid Dynamics (Months 7-9)
+- `tpt-tr-cfd` (incompressible Navier-Stokes)
+- `tpt-tr-aerodynamics` (lift/drag calculation)
+- `tpt-tr-thermal` (conjugate heat transfer)
+- **Milestone:** Airfoil CFD with lift/drag coefficients
+
+### Phase 4: Aerospace (Months 10-12)
+- `tpt-tr-aero-flight` (flight dynamics)
+- `tpt-tr-aero-elasticity` (flutter analysis)
+- `tpt-tr-composites` (laminate theory, failure criteria)
+- **Milestone:** Composite wing flutter analysis
+
+### Phase 5: Automotive (Months 13-15)
+- `tpt-tr-auto-crash` (crash safety)
+- `tpt-tr-auto-battery` (EV thermal)
+- `tpt-tr-auto-dynamics` (handling, ride)
+- **Milestone:** EV battery thermal runaway simulation
+
+### Phase 6: Maritime & Rail (Months 16-18)
+- `tpt-tr-mar-hydro` (wave loading, resistance)
+- `tpt-tr-mar-stability` (intact/damage stability)
+- `tpt-tr-rail-dynamics` (hunting, curving)
+- `tpt-tr-rail-contact` (wheel-rail contact)
+- **Milestone:** Ship resistance prediction + train hunting stability
+
+### Phase 7: Optimization & Space (Months 19-21)
+- `tpt-tr-topology` (SIMP topology optimization)
+- `tpt-tr-mdo` (multidisciplinary optimization)
+- `tpt-tr-space-orbital` (orbital mechanics)
+- `tpt-tr-space-thermal` (spacecraft thermal)
+- **Milestone:** Drone wing topology optimization + satellite thermal balance
+
+### Phase 8: WASM & Ecosystem (Months 22-24)
+- `tpt-tr-wasm` (browser compilation)
+- Integration with CAD tools
+- **Milestone:** Browser-based topology optimization and crash feedback
+
+---
+
+---
+
+## 12. README Template
+
+```markdown
+# tpt-transport
+
+A fully open-source, MIT-licensed multiphysics simulation engine for all forms of transportation: aerospace, automotive, maritime, rail, and space.
+
+## Crates
+
+| Crate | Description | Status |
+|---|---|---|
+| `tpt-tr-core` | Core vehicle domain types | ✅ Stable |
+| `tpt-tr-materials` | Unified transport materials | ✅ Stable |
+| `tpt-tr-fem` | Implicit structural FEM | ✅ Stable |
+| `tpt-tr-explicit` | Explicit dynamics (crash) | 🚧 Alpha |
+| `tpt-tr-cfd` | Computational fluid dynamics | 🚧 Alpha |
+| `tpt-tr-aero-flight` | Flight dynamics | 📋 Planned |
+| `tpt-tr-auto-crash` | Crash safety | 📋 Planned |
+| `tpt-tr-mar-hydro` | Maritime hydrodynamics | 📋 Planned |
+| `tpt-tr-rail-dynamics` | Rail vehicle dynamics | 📋 Planned |
+| `tpt-tr-topology` | Topology optimization | 📋 Planned |
+
+## Quick Start
+
+```rust
+use tpt_tr_core::Vehicle;
+use tpt_tr_fem::TransportFemSolver;
+use tpt_tr_materials::TransportMaterialDatabase;
+
+fn main() {
+    let materials = TransportMaterialDatabase::default();
+    let mesh = import_step("wing.stp").unwrap();
+    let solver = TransportFemSolver::new(mesh, materials);
+    let result = solver.solve().unwrap();
+    println!("Max von Mises stress: {} MPa", result.von_mises.iter().fold(0.0f64, f64::max));
+}
+```
+
+## Zero-Cloud IP Protection
+
+All simulations can run entirely in the browser via WebAssembly. OEM CAD geometry never leaves the corporate firewall.
+
+## License
+
+Licensed under either of
+
+- MIT license ([LICENSE-MIT](LICENSE-MIT))
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+
+at your option.
+
+
+---
+
+## 13. Summary
+
+`tpt-transport` is a fully open-source, MIT-licensed, pure-Rust multiphysics simulation engine covering all forms of transportation:
+
+- **Aerospace** — Flight dynamics, aeroelasticity, composites, propulsion
+- **Automotive** — Crash safety, EV battery thermal, NVH, vehicle dynamics
+- **Maritime** — Hydrodynamics, stability, resistance, wave loading
+- **Rail** — Wheel-rail contact, hunting stability, ride quality
+- **Space** — Orbital mechanics, spacecraft thermal, propulsion
+- **Shared Physics** — FEM, CFD, explicit dynamics, fatigue, topology optimization
+
+All crates maintain the strict MIT chain, leverage the TPT substrates (`tpt-math`, `tpt-engineering`, `tpt-science`, `tpt-fem`), and compile to WebAssembly for browser-based simulation with zero cloud dependency.
+
+No proprietary cores. No GPL traps. No fragmented solvers. Just open source.
