@@ -1,7 +1,7 @@
 # TPT Transport: Open Source Design Document
 
 **Organization:** TPT Solutions (`tpt-solutions`)
-**Repository:** `tpt-transport`
+**Repository:** `tpt-transportation`
 **Crate Prefix:** `tpt-tr-*`
 **License:** `MIT OR Apache-2.0`
 **Status:** Open Source Master Plan
@@ -11,7 +11,7 @@
 
 ## 1. Open Source Declaration
 
-`tpt-transport` is a fully open-source, MIT-licensed multiphysics simulation engine for **all forms of transportation**: aerospace, automotive, maritime, rail, and space. Every crate, every constitutive model, and every solver is freely available under MIT OR Apache-2.0.
+`tpt-transportation` is a fully open-source, MIT-licensed multiphysics simulation engine for **all forms of transportation**: aerospace, automotive, maritime, rail, and space. Every crate, every constitutive model, and every solver is freely available under MIT OR Apache-2.0.
 
 ### Why Fully Open Source for Transport?
 
@@ -21,7 +21,7 @@ The transportation simulation space is dominated by three problems:
 2. **GPL Contamination:** Open-source alternatives (CalculiX, Code_Aster, OpenFOAM, Elmer) are GPL-licensed, making them legally toxic for OEMs and Tier-1 suppliers who need clean-room IP protection.
 3. **Siloed Physics:** A drone company needs aero + structures + thermal + propulsion. An EV company needs crash + battery + NVH + aerodynamics. Currently, each domain requires a separate solver license.
 
-`tpt-transport` unifies all transport physics into a single, MIT-licensed, pure-Rust ecosystem:
+`tpt-transportation` unifies all transport physics into a single, MIT-licensed, pure-Rust ecosystem:
 
 - **One solver stack** for air, ground, sea, and space.
 - **No license barrier** — OEMs can integrate into proprietary design pipelines without copyleft contamination.
@@ -53,7 +53,7 @@ The transportation simulation space is dominated by three problems:
 
 ## 2. Executive Vision
 
-`tpt-transport` provides a unified physics engine for every vehicle that moves through air, water, ground, or space.
+`tpt-transportation` provides a unified physics engine for every vehicle that moves through air, water, ground, or space.
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -127,7 +127,7 @@ tpt-fem
 ## 4. Workspace Layout
 
 ```text
-tpt-transport/
+tpt-transportation/
 ├── Cargo.toml
 ├── LICENSE-MIT
 ├── LICENSE-APACHE
@@ -2115,7 +2115,7 @@ rfcs/
 ## 12. README Template
 
 ```markdown
-# tpt-transport
+# tpt-transportation
 
 A fully open-source, MIT-licensed multiphysics simulation engine for all forms of transportation: aerospace, automotive, maritime, rail, and space.
 
@@ -2168,7 +2168,7 @@ at your option.
 
 ## 13. Summary
 
-`tpt-transport` is a fully open-source, MIT-licensed, pure-Rust multiphysics simulation engine covering all forms of transportation:
+`tpt-transportation` is a fully open-source, MIT-licensed, pure-Rust multiphysics simulation engine covering all forms of transportation:
 
 - **Aerospace** — Flight dynamics, aeroelasticity, composites, propulsion
 - **Automotive** — Crash safety, EV battery thermal, NVH, vehicle dynamics
