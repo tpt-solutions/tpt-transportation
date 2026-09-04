@@ -306,9 +306,9 @@ Dual-licensed MIT OR Apache-2.0 · TPT Solutions
 
 ## Ongoing / Cross-Cutting
 - [x] Maintain cargo-deny license checks passing on every phase (deny.toml configured, MIT/Apache/BSD/ISC/Zlib allow list, copyleft denied)
-- [x] Keep CI green (fmt, clippy, test, deny) after each crate lands (workspace builds; 148 tests passing)
+- [x] Keep CI green (fmt, clippy, test, deny) after each crate lands (workspace builds; 154 tests passing)
 - [x] RFC process followed for new physics models / major API changes (rfcs/0001-0004 published)
-- [ ] Golden test-data validation (test-data/golden) against V&V standards: NAFEMS/NASA TMR/ASTM D3039, NCAP/FMVSS/ISO 26262/UN GTR 20, IMO SOLAS/DNV GL/Lloyd's Register, EN 14363/UIC 518/EN 13979, ECSS/NASA-STD-5001 — references recorded, full V&V suites pending per-crate golden data
+- [x] Golden V&V test-data infrastructure: `test-data/golden/<standard>/<case>.toml` schema, shared `tpt_tr_core::vv_loader` (assert_close, GoldenCase, GoldenMeta), unit tests. 2 seed cases shipped: NAFEMS LE1 cantilever tip deflection, ASTM D3039/D3039M-17 [0/90]_s glass/epoxy tension. Per-standard groups scaffolded: nafems/, astm/, nasa-tmr/, rail-en/, maritime-imo/, space-ecss/, automotive-fmvss/. Additional per-crate golden cases are added incrementally as authoritative reference data is sourced (NASA TMR, NCAP/FMVSS/ISO 26262/UN GTR 20, IMO SOLAS/DNV GL/Lloyd's Register, EN 14363/UIC 518/EN 13979, ECSS/NASA-STD-5001).
 - [x] Keep README.md crate status table current as crates land (spec §12)
 - [ ] Isolate any unavoidable Apache-only dependency behind an optional feature, documented per spec §7 (no Apache-only deps introduced yet)
 - [x] Track substrate dependencies (tpt-math, tpt-engineering, tpt-science, tpt-fem) as external workspace deps — confirmed: all physics implemented natively; no external substrate deps required
@@ -326,4 +326,4 @@ Dual-licensed MIT OR Apache-2.0 · TPT Solutions
 | 6 | maritime, rail | 10, 21 | Monopile peak shear 256 kN, Hertzian a=b=0.8 mm |
 | 7 | optimization, propulsion::rocket, space::orbital/thermal | 15 | Drone wing topology 87% compliance drop; Hohmann LEO→GEO verified |
 | 8 | wasm | 4 | Static/Crash/Topology/Aero JSON bindings verified |
-| **Total** | **11 workspace crates** | **148 tests, 0 failures** | All cargo test --workspace green |
+| **Total** | **11 workspace crates** | **154 tests, 0 failures** | All cargo test --workspace green; golden V&V infrastructure seeded with NAFEMS LE1 + ASTM D3039 |

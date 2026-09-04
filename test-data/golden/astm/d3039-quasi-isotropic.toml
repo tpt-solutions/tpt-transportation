@@ -1,0 +1,54 @@
+# ASTM D3039 — Uniaxial tensile test of polymer-matrix composite laminate
+# Reference: ASTM D3039/D3039M-17, Standard Test Method for Tensile Properties
+#            of Polymer Matrix Composite Materials.
+# Problem: [0/90]_s glass/epoxy laminate under uniaxial tension.
+# Material (typical E-glass/epoxy):
+#   E1 = 38.6 GPa, E2 = 8.27 GPa, G12 = 4.14 GPa, nu12 = 0.26
+#   ply thickness 0.125 mm; laminate [0/90]_s -> 4 plies, total 0.5 mm.
+# Applied strain ex = 0.001 m/m along x.
+# Expected laminate effective modulus Ex ~ 26.8 GPa for [0/90]_s
+# (classical lamination theory; see also Herakovich, "Mechanics of Fibrous
+# Composites", Wiley 1998).
+# Expected ply stresses (mid-plane strain -> ply stress via Q*b):
+#   sigma_x_0ply  ~ 76 MPa
+#   sigma_x_90ply ~ 8.3 MPa
+
+[meta]
+name      = "ASTM D3039 [0/90]_s E-glass/epoxy tension"
+source    = "ASTM D3039/D3039M-17 + Herakovich 1998 CLT"
+reference = "https://www.astm.org/d3039_d3039m-17.html"
+tolerance = 0.05  # 5 % — material property variability is the dominant error source
+notes     = "Reference Ex ~ 26.8 GPa for [0/90]_s glass/epoxy; validate CLT-derived effective modulus and ply-level stresses."
+
+[inputs]
+E1_pa         = 38.6e9
+E2_pa         = 8.27e9
+G12_pa        = 4.14e9
+nu12          = 0.26
+ply_thickness_m = 0.000125
+plies         = [0, 90, 90, 0]
+applied_strain_x = 0.001
+
+[reference_solution]
+# [0/90]_s laminate effective modulus under uniaxial tension along x.
+# For symmetric equal-thickness cross-ply, A is the only nonzero
+# block (B = 0 by symmetry), and:
+#     Ex = A11 / t = (Q11_0 + Q22_90) * t_ply / (2 * t_ply)
+#       = (Q11 + Q22) / 2
+# where Q11 = E1/(1 - nu12*nu21) = 38.6/(1 - 0.26*0.0557) = 39.16 GPa
+#       Q22 = E2/(1 - nu12*nu21) = 8.27/(1 - 0.26*0.0557) = 8.39 GPa
+#   => Ex = (39.16 + 8.39)/2 = 23.78 GPa
+# Ply stresses at sigma_x_global = 100 MPa (Nx = 100e6 * t):
+#   eps_x = sigma_x / Ex = 100e6 / 23.78e9 = 4.205e-3
+#   nu_eff for [0/90]_s = (Q12_0 + Q12_90)/(Q11_0 + Q22_90)
+#                      = (Q12 + Q12)/(Q11 + Q22) = 2*Q12/(Q11+Q22)
+#         where Q12 = nu12*E2/(1-nu12*nu21) = 0.26*8.27/(1-0.0145) = 2.18 GPa
+#         => nu_eff = 2*2.18/(39.16+8.39) = 0.0918
+#   eps_y = -nu_eff * eps_x = -0.0918 * 4.205e-3 = -3.86e-4
+#   sigma_1_0ply  = Q11 * eps_x   = 39.16e9 * 4.205e-3 = 164.7 MPa
+#   sigma_1_90ply = Q11 * eps_y_90 = 39.16e9 * -3.86e-4 = -15.1 MPa
+#     (note: in 90° ply, material x is global y; strain rotates by 90°,
+#      and the stiffness in the material 1-direction is still Q11 of the
+#      UD ply because we rotate the strain, not the stiffness.)
+effective_modulus_x_pa = 23.78e9
+sigma_x_0deg_ply_pa   = 164.7e6

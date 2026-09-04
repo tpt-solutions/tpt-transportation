@@ -40,6 +40,7 @@ pub mod component;
 pub mod coordinate;
 pub mod units;
 pub mod vehicle;
+pub mod vv_loader;
 
 pub use component::{Component, ComponentId, ComponentKind, ComponentTree};
 pub use coordinate::{CoordinateFrame, Point3, Vector3};
@@ -48,6 +49,7 @@ pub use vehicle::{
     AerospaceCategory, AutomotiveCategory, MaritimeCategory, MassProperties, RailCategory,
     SpaceCategory, Vehicle, VehicleType,
 };
+pub use vv_loader::{assert_close, golden_path, GoldenCase, GoldenMeta};
 
 /// Crate-wide error type.
 #[derive(Debug, thiserror::Error)]
