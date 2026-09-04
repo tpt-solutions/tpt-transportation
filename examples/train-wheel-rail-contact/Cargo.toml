@@ -1,0 +1,17 @@
+[package]
+name = "train-wheel-rail-contact"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "train-wheel-rail-contact"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-rail = { path = "../../crates/rail" }
+tpt-tr-core = { path = "../../crates/core" }

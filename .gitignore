@@ -1,19 +1,7 @@
-# Compiled output
 /target
 **/*.rs.bk
-
-# Cargo
-Cargo.lock
-
-# Editor / OS
-.idea/
-.vscode/
-*.swp
+Cargo.lock.bak
+*.pdb
 .DS_Store
-
-# Logs
-*.log
-
-# Local env
-.env
-.env.*
+/.idea
+/.vscode

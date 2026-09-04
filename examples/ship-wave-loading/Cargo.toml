@@ -1,0 +1,17 @@
+[package]
+name = "ship-wave-loading"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "ship-wave-loading"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-maritime = { path = "../../crates/maritime" }
+tpt-tr-core = { path = "../../crates/core" }

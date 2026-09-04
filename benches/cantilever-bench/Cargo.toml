@@ -1,0 +1,17 @@
+[package]
+name = "cantilever-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bench]]
+name = "cantilever-bench"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-structural = { path = "../../crates/structural" }
+tpt-tr-core = { path = "../../crates/core" }

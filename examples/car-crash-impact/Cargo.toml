@@ -1,0 +1,18 @@
+[package]
+name = "car-crash-impact"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "car-crash-impact"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-structural = { path = "../../crates/structural" }
+tpt-tr-automotive = { path = "../../crates/automotive" }
+tpt-tr-core = { path = "../../crates/core" }

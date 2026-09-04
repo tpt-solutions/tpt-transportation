@@ -1,0 +1,17 @@
+[package]
+name = "airfoil-cfd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "airfoil-cfd"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-fluid = { path = "../../crates/fluid" }
+tpt-tr-core = { path = "../../crates/core" }

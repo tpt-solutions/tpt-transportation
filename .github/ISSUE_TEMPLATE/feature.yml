@@ -1,0 +1,21 @@
+---
+name: Feature request
+about: Suggest a new physics model or API
+title: "[FEATURE] "
+labels: enhancement
+assignees: ''
+---
+
+**Crate / Domain**: 
+**Problem this solves**: 
+
+### Proposed API
+
+```rust
+```
+
+### Alternatives considered
+
+### RFC
+
+If the change is significant, link an RFC under `rfcs/`.

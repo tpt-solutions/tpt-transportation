@@ -1,0 +1,17 @@
+[package]
+name = "cantilever-beam"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "cantilever-beam"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-structural = { path = "../../crates/structural" }
+tpt-tr-core = { path = "../../crates/core" }

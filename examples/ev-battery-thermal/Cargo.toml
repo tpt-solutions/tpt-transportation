@@ -1,0 +1,18 @@
+[package]
+name = "ev-battery-thermal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "ev-battery-thermal"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-automotive = { path = "../../crates/automotive" }
+tpt-tr-fluid = { path = "../../crates/fluid" }
+tpt-tr-core = { path = "../../crates/core" }

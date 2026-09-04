@@ -1,0 +1,46 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/structural",
+    "crates/fluid",
+    "crates/optimization",
+    "crates/propulsion",
+    "crates/aerospace",
+    "crates/automotive",
+    "crates/maritime",
+    "crates/rail",
+    "crates/space",
+    "crates/wasm",
+    "examples/cantilever-beam",
+    "examples/car-crash-impact",
+    "examples/airfoil-cfd",
+    "examples/composite-wing-aeroelastic",
+    "examples/ev-battery-thermal",
+    "examples/ship-wave-loading",
+    "examples/train-wheel-rail-contact",
+    "examples/drone-wing-topology",
+    "examples/satellite-thermal-vacuum",
+    "benches/cantilever-bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tpt-solutions/tpt-transportation"
+homepage = "https://github.com/tpt-solutions/tpt-transportation"
+authors = ["TPT Solutions"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+approx = "0.5"
+nalgebra = { version = "0.32", features = ["serde"] }
+num-traits = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

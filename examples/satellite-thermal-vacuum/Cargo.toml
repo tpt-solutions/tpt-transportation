@@ -1,0 +1,17 @@
+[package]
+name = "satellite-thermal-vacuum"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "satellite-thermal-vacuum"
+path = "src/main.rs"
+
+[dependencies]
+tpt-tr-space = { path = "../../crates/space" }
+tpt-tr-core = { path = "../../crates/core" }
