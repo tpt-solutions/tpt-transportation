@@ -131,12 +131,7 @@ impl AeroelasticAnalyzer {
     ///
     /// Returns the (V, ω) point at which the structural damping of
     /// the coalesced mode reaches zero.
-    pub fn flutter_analysis(
-        &self,
-        a: &Airfoil2Dof,
-        cl_alpha: f64,
-        cm_alpha: f64,
-    ) -> FlutterResult {
+    pub fn flutter_analysis(&self, a: &Airfoil2Dof, cl_alpha: f64, cm_alpha: f64) -> FlutterResult {
         // Sweep V and detect the first monotonic crossing of the
         // worst-damped mode's damping ratio through zero.
         let v_min = 1.0;
@@ -188,12 +183,7 @@ pub fn damping_g_velocity_pub(
     damping_g_velocity(a, v, cl_alpha, cm_alpha)
 }
 
-fn damping_g_velocity(
-    a: &Airfoil2Dof,
-    v: f64,
-    cl_alpha: f64,
-    cm_alpha: f64,
-) -> (f64, f64, f64) {
+fn damping_g_velocity(a: &Airfoil2Dof, v: f64, cl_alpha: f64, cm_alpha: f64) -> (f64, f64, f64) {
     let b = a.b;
     let q = 0.5 * a.rho * v * v;
     let m = [[a.m, a.x_cg * b * a.m], [a.x_cg * b * a.m, a.i_alpha]];
@@ -296,13 +286,15 @@ fn mode_shape_from_lam(
     let a11 = l2.re * m[0][0] + l.re * c[0][0] + k[0][0];
     let a12 = l2.re * m[0][1] + l.re * c[0][1] + k[0][1];
     if a12.abs() < 1e-12 {
-        if a11.abs() < 1e-12 { 1.0 } else { 0.0 }
+        if a11.abs() < 1e-12 {
+            1.0
+        } else {
+            0.0
+        }
     } else {
         -a11 / a12
     }
 }
-
-
 
 #[cfg(test)]
 mod tests {
@@ -322,8 +314,7 @@ mod tests {
         // mode) and an AC behind the EA. Flutter onset is detected
         // as the speed at which the worst-damped modal damping
         // reaches zero.
-        let mut cfg = Airfoil2Dof::default();
-        cfg.a = -0.2;
+        let cfg = Airfoil2Dof::default();
         let an = AeroelasticAnalyzer::new();
         let r = an.flutter_analysis(&cfg, 2.0 * std::f64::consts::PI, 0.5);
         assert!(r.flutter_speed > 5.0 && r.flutter_speed < 500.0);

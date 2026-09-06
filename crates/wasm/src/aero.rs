@@ -3,9 +3,7 @@
 //! Aerodynamics façade.
 
 use serde::{Deserialize, Serialize};
-use tpt_tr_fluid::aerodynamics::{
-    AerodynamicsAnalyzer, FlightCondition,
-};
+use tpt_tr_fluid::aerodynamics::{AerodynamicsAnalyzer, FlightCondition};
 
 use crate::WasmError;
 

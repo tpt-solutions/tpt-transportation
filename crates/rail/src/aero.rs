@@ -38,7 +38,9 @@ impl TunnelPressurePulse {
         }
         if !(speed_of_sound.is_finite() && speed_of_sound > 0.0) {
             return Err(crate::RailError::Invalid {
-                message: format!("speed_of_sound must be finite and positive, got {speed_of_sound}"),
+                message: format!(
+                    "speed_of_sound must be finite and positive, got {speed_of_sound}"
+                ),
             });
         }
         if !(blockage_factor.is_finite() && blockage_factor > 0.0 && blockage_factor <= 1.0) {
@@ -151,7 +153,9 @@ impl SlipstreamDecay {
         }
         if !(decay_length_m.is_finite() && decay_length_m > 0.0) {
             return Err(crate::RailError::Invalid {
-                message: format!("decay_length_m must be finite and positive, got {decay_length_m}"),
+                message: format!(
+                    "decay_length_m must be finite and positive, got {decay_length_m}"
+                ),
             });
         }
         Ok(Self {

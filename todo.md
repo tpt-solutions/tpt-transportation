@@ -325,5 +325,5 @@ Dual-licensed MIT OR Apache-2.0 · TPT Solutions
 | 5 | automotive (crash, battery, dyn, PT, NVH, ADAS) | 20 | EV battery 29°C peak, runaway prevented |
 | 6 | maritime, rail | 10, 21 | Monopile peak shear 256 kN, Hertzian a=b=0.8 mm |
 | 7 | optimization, propulsion::rocket, space::orbital/thermal | 15 | Drone wing topology 87% compliance drop; Hohmann LEO→GEO verified |
-| 8 | wasm | 4 | Static/Crash/Topology/Aero JSON bindings verified |
-| **Total** | **11 workspace crates** | **154 tests, 0 failures** | All cargo test --workspace green; golden V&V infrastructure seeded with NAFEMS LE1 + ASTM D3039 |
+| 8 | wasm | 6 | Static/Crash/Topology/Aero JSON bindings verified |
+| **Total** | **11 workspace crates** | **156 tests, 0 failures** | All cargo test --workspace green; golden V&V infrastructure seeded with NAFEMS LE1 + ASTM D3039 |

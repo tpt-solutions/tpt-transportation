@@ -13,9 +13,7 @@
 //! are compared against the published NACA 0012 polar data
 //! (Abbott & von Doenhoff, Re ≈ 6·10⁶).
 
-use tpt_tr_fluid::aerodynamics::{
-    AerodynamicsAnalyzer, AirfoilTable, FlightCondition,
-};
+use tpt_tr_fluid::aerodynamics::{AerodynamicsAnalyzer, AirfoilTable, FlightCondition};
 use tpt_tr_fluid::cfd::{CfdBC, DuctCell, TransportCfdSolver};
 use tpt_tr_fluid::FluidProperties;
 
@@ -30,8 +28,10 @@ fn naca0012_panels(n: usize) -> Vec<[f64; 2]> {
         let x = 0.5 * (1.0 - theta.cos());
         // NACA 0012: zero camber line, thickness distribution.
         let t = 0.12;
-        let yt =
-            5.0 * t * (0.2969 * x.sqrt() - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x - 0.1015 * x * x * x * x);
+        let yt = 5.0
+            * t
+            * (0.2969 * x.sqrt() - 0.1260 * x - 0.3516 * x * x + 0.2843 * x * x * x
+                - 0.1015 * x * x * x * x);
         pts.push([x, yt]);
     }
     pts
@@ -68,7 +68,10 @@ fn main() {
     // test conditions).
     let panels = naca0012_panels(50);
     println!("Panels: {} (chord samples)", panels.len() - 1);
-    println!("max thickness/c = {:.4}", panels.iter().map(|p| p[1]).fold(0.0_f64, f64::max) * 2.0);
+    println!(
+        "max thickness/c = {:.4}",
+        panels.iter().map(|p| p[1]).fold(0.0_f64, f64::max) * 2.0
+    );
 
     let solver = TransportCfdSolver::default();
 
@@ -78,7 +81,7 @@ fn main() {
     // aerodynamic numbers come from the panel integration below.
     let duct_cells: Vec<DuctCell> = (0..5)
         .map(|_| DuctCell {
-            area: area,
+            area,
             velocity: v_inf,
             pressure: q_inf,
             loss_coefficient: 0.0,
@@ -95,29 +98,28 @@ fn main() {
     let analyzer = AerodynamicsAnalyzer::default();
     let _table = AirfoilTable::new(
         (-10..=15).map(|d| (d as f64).to_radians()).collect(),
-        (-10..=15).map(|d| 2.0 * std::f64::consts::PI * (d as f64).to_radians()).collect(),
+        (-10..=15)
+            .map(|d| 2.0 * std::f64::consts::PI * (d as f64).to_radians())
+            .collect(),
         vec![0.01_f64; 26],
         vec![0.0_f64; 26],
     );
 
     println!();
     println!("α [deg] |  CL (thin)  |  CD (thin) |  CL (polar) |  CD (polar) | ΔCL      | ΔCD");
-    println!("--------+-------------+------------+-------------+-------------+----------+----------");
+    println!(
+        "--------+-------------+------------+-------------+-------------+----------+----------"
+    );
 
     for &alpha_deg in &[2.0_f64, 5.0_f64] {
         let alpha = alpha_deg.to_radians();
 
-        let (cl_section, cd_section, cm_section): (Vec<f64>, Vec<f64>, Vec<f64>) =
-            (0..n_strips).map(|_| section_coefficients(alpha, cd0)).collect();
+        let (cl_section, cd_section, cm_section): (Vec<f64>, Vec<f64>, Vec<f64>) = (0..n_strips)
+            .map(|_| section_coefficients(alpha, cd0))
+            .collect();
 
-        let f = solver.aerodynamic_forces(
-            &cl_section,
-            &cd_section,
-            &cm_section,
-            q_inf,
-            area,
-            chord,
-        );
+        let f =
+            solver.aerodynamic_forces(&cl_section, &cd_section, &cm_section, q_inf, area, chord);
         let cl = f.lift / (q_inf * area);
         let cd = f.drag / (q_inf * area);
         let cm = f.moment / (q_inf * area * chord);

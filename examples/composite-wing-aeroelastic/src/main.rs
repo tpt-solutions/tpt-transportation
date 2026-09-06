@@ -23,7 +23,7 @@ const PLY_THICKNESS: f64 = 0.125e-3;
 
 /// Wing-box geometry (m).
 const CHORD: f64 = 1.0; // chord length c
-const SPAN: f64 = 5.0;  // semi-span (used to derive per-span values)
+const SPAN: f64 = 5.0; // semi-span (used to derive per-span values)
 
 fn main() {
     // T300/5208 carbon-epoxy (Daniel & Ishai).
@@ -123,7 +123,7 @@ fn main() {
         k_alpha,
         m: m_per_span,
         i_alpha: i_alpha_per_span,
-        a: -0.2,      // AC behind EA -> pitch-rate damping
+        a: -0.2, // AC behind EA -> pitch-rate damping
         x_cg: 0.05,
         b: CHORD / 2.0, // semi-chord 0.5 m
         rho: 1.225,
@@ -160,7 +160,10 @@ fn main() {
     println!("  I_alpha = {i_alpha_per_span:.4e} kg·m");
     println!("Flutter analysis (V-g, 2-DOF pitch-plunge, quasi-steady Theodorsen):");
     println!("  flutter speed       = {:.3} m/s", flutter.flutter_speed);
-    println!("  flutter frequency   = {:.3} rad/s", flutter.flutter_frequency);
+    println!(
+        "  flutter frequency   = {:.3} rad/s",
+        flutter.flutter_frequency
+    );
     println!("  dynamic pressure    = {:.3} Pa", flutter.dynamic_pressure);
     println!("  mode shape (h/a)    = {:.4}", flutter.mode_shape);
 }

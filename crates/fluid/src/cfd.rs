@@ -17,6 +17,7 @@ pub enum TurbulenceModel {
     SpalartAllmaras,
     KOmegaSST,
     KEpsilon,
+    #[allow(clippy::upper_case_acronyms)]
     LES,
 }
 
@@ -64,17 +65,9 @@ pub struct AerodynamicForces {
 /// where `K_i = loss_coefficient_i`.  The solver enforces
 /// continuity by propagating the inlet velocity through every cell
 /// (constant mass flow) and accumulates the pressure drop.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]
 pub struct IncompressibleSteadyRans {
     pub fluid: FluidProperties,
-}
-
-impl Default for IncompressibleSteadyRans {
-    fn default() -> Self {
-        Self {
-            fluid: FluidProperties::default(),
-        }
-    }
 }
 
 impl IncompressibleSteadyRans {
@@ -163,12 +156,7 @@ impl TransportCfdSolver {
     }
 
     /// Run a 1D RANS pass over the duct cells.
-    pub fn solve_duct(
-        &self,
-        cells: &[DuctCell],
-        bc_inlet: CfdBC,
-        bc_outlet: CfdBC,
-    ) -> CfdResult {
+    pub fn solve_duct(&self, cells: &[DuctCell], bc_inlet: CfdBC, bc_outlet: CfdBC) -> CfdResult {
         self.rans.solve(cells, bc_inlet, bc_outlet)
     }
 
@@ -186,7 +174,10 @@ impl TransportCfdSolver {
         reference_area: f64,
         reference_chord: f64,
     ) -> AerodynamicForces {
-        let n = cl_sections.len().min(cd_sections.len()).min(cm_sections.len());
+        let n = cl_sections
+            .len()
+            .min(cd_sections.len())
+            .min(cm_sections.len());
         if n < 2 {
             return AerodynamicForces {
                 lift: 0.0,
@@ -284,7 +275,11 @@ mod tests {
             CfdBC::OutletPressure { pressure: 0.0 },
         );
         for i in 0..cells.len() {
-            assert!(approx_eq(r_vel.velocity_field[i], r_mdot.velocity_field[i], 1e-12));
+            assert!(approx_eq(
+                r_vel.velocity_field[i],
+                r_mdot.velocity_field[i],
+                1e-12
+            ));
         }
     }
 

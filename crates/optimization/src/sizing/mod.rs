@@ -142,10 +142,11 @@ impl SizingOptimizer {
 
             // Solve Ku = F with thickness-scaled stiffness (treat thickness
             // as a multiplicative factor on the element stiffness).
-            let (u, c) = match sizing_solve(&mesh, &elem_t, self.problem.youngs_modulus, &load, &fixed) {
-                Some(v) => v,
-                None => return Err(SizingError::Invalid("FEM solve failed".to_string())),
-            };
+            let (u, c) =
+                match sizing_solve(&mesh, &elem_t, self.problem.youngs_modulus, &load, &fixed) {
+                    Some(v) => v,
+                    None => return Err(SizingError::Invalid("FEM solve failed".to_string())),
+                };
 
             tip = -u[2 * tip_node + 1];
             stress_max = approximate_von_mises(&mesh, &u, &elem_t);
@@ -188,7 +189,8 @@ impl SizingOptimizer {
                 // OC scaling: shrink t when sensitivity small, grow when displacement/stress violated.
                 let be = (sens_k / (sens_k + 1e-12)).min(1.0);
                 let scale = (target_ratio / be.max(1e-3)).clamp(0.5, 2.0);
-                updated[k] = (t[k] * scale).clamp(self.problem.lower_bound, self.problem.upper_bound);
+                updated[k] =
+                    (t[k] * scale).clamp(self.problem.lower_bound, self.problem.upper_bound);
             }
 
             let new_obj: f64 = updated.iter().sum();
@@ -238,8 +240,7 @@ fn sizing_solve(
                     let gb = 2 * nodes[b];
                     for i in 0..2 {
                         for j in 0..2 {
-                            k[(ga + i, gb + j)] +=
-                                e0 * t * ke_unit[(2 * a + i, 2 * b + j)];
+                            k[(ga + i, gb + j)] += e0 * t * ke_unit[(2 * a + i, 2 * b + j)];
                         }
                     }
                 }
@@ -247,7 +248,11 @@ fn sizing_solve(
         }
     }
 
-    let penalty = 1e12 * k.iter().map(|v: &f64| v.abs()).fold(0.0_f64, f64::max).max(1.0);
+    let penalty = 1e12
+        * k.iter()
+            .map(|v: &f64| v.abs())
+            .fold(0.0_f64, f64::max)
+            .max(1.0);
     for &FixedDof(d) in fixed {
         k[(d, d)] += penalty;
     }

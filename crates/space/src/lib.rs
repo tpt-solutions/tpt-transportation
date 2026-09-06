@@ -15,7 +15,5 @@ pub mod thermal;
 pub use orbital::{
     BiEllipticResult, HohmannResult, OrbitalElements, OrbitalMechanics, PlaneChangeResult,
 };
-pub use structures::{
-    BeamLoadInput, HoopStressInput, LaunchVehicleStructures, StructuralResult,
-};
+pub use structures::{BeamLoadInput, HoopStressInput, LaunchVehicleStructures, StructuralResult};
 pub use thermal::{EclipseResult, SpaceThermalAnalyzer, ThermalBalance, ThermalEnvironment};

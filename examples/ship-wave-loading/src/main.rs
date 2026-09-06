@@ -52,8 +52,13 @@ fn wavelength(t: f64, depth: f64) -> f64 {
         let lhs = omega * omega * l / G;
         let th = kd.tanh();
         let f = lhs - th;
-        let df = omega * omega / G - (2.0 * std::f64::consts::PI * depth / l).cosh().recip().powi(2)
-            * (2.0 * std::f64::consts::PI * depth) / (l * l);
+        let df = omega * omega / G
+            - (2.0 * std::f64::consts::PI * depth / l)
+                .cosh()
+                .recip()
+                .powi(2)
+                * (2.0 * std::f64::consts::PI * depth)
+                / (l * l);
         let l_new = l - f / df;
         if !l_new.is_finite() || l_new <= 0.0 {
             l *= 1.5;
@@ -67,7 +72,7 @@ fn wavelength(t: f64, depth: f64) -> f64 {
     l
 }
 
-fn morison_inline_force(m: &MorisonLoad, h: f64, t: f64, depth: f64, y: f64) -> f64 {
+fn morison_inline_force(m: &MorisonLoad, h: f64, t: f64, depth: f64, _y: f64) -> f64 {
     let omega = 2.0 * std::f64::consts::PI / t;
     let l = wavelength(t, depth);
     let k = 2.0 * std::f64::consts::PI / l;
@@ -105,7 +110,12 @@ fn main() {
         .collect();
 
     let ys: Vec<f64> = (1..=NY_INTEG)
-        .map(|i| 0.5_f64.mul_add(DEPTH / NY_INTEG as f64, (i - 1) as f64 * DEPTH / NY_INTEG as f64))
+        .map(|i| {
+            0.5_f64.mul_add(
+                DEPTH / NY_INTEG as f64,
+                (i - 1) as f64 * DEPTH / NY_INTEG as f64,
+            )
+        })
         .collect();
     let dy = DEPTH / NY_INTEG as f64;
 
@@ -132,7 +142,8 @@ fn main() {
             0.0
         };
         m0 += s * domega;
-        if !(s > 0.0) || !(domega > 0.0) {
+        let s_domega_ok = s > 0.0 && domega > 0.0;
+        if !s_domega_ok {
             continue;
         }
         let h = 2.0 * (2.0 * s * domega).sqrt();
@@ -157,9 +168,7 @@ fn main() {
     }
 
     let hs_check = 4.0 * m0.sqrt();
-    println!(
-        "Integrated spectral moment m0 = {m0:.4} m^2  =>  Hs_check = {hs_check:.2} m"
-    );
+    println!("Integrated spectral moment m0 = {m0:.4} m^2  =>  Hs_check = {hs_check:.2} m");
     println!(
         "Peak base shear (spectral peak): {:>12.2} kN   at T = {:>5.2} s",
         shear_peak / 1000.0,

@@ -7,7 +7,9 @@
 //! E-glass/epoxy laminate. Data loaded from
 //! `test-data/golden/astm/d3039-quasi-isotropic.toml`.
 
-use tpt_tr_aerospace::composites::{CompositeAnalyzer, CompositeLaminate, MaterialId, Ply, PlyMaterial};
+use tpt_tr_aerospace::composites::{
+    CompositeAnalyzer, CompositeLaminate, MaterialId, Ply, PlyMaterial,
+};
 use tpt_tr_core::{assert_close, GoldenCase};
 
 #[test]
@@ -44,15 +46,16 @@ fn astm_d3039_quasi_isotropic_tension() {
 
     let target_stress_x_pa = 1.0e8;
     let n_required = [target_stress_x_pa * total_t, 0.0, 0.0];
-    let result = CompositeAnalyzer::new().solve_under_load(
-        &laminate,
-        &materials,
-        n_required,
-    );
+    let result = CompositeAnalyzer::new().solve_under_load(&laminate, &materials, n_required);
 
     let actual_ex = target_stress_x_pa / result.mid_plane_strains[0];
     let ref_ex = case.ref_f64("effective_modulus_x_pa");
-    assert_close(ref_ex, actual_ex, case.meta.tolerance, "effective_modulus_x");
+    assert_close(
+        ref_ex,
+        actual_ex,
+        case.meta.tolerance,
+        "effective_modulus_x",
+    );
 
     assert!((a11 - ref_ex * total_t).abs() / (ref_ex * total_t) <= case.meta.tolerance);
 
@@ -63,5 +66,10 @@ fn astm_d3039_quasi_isotropic_tension() {
         .map(|s| s.sigma_11)
         .unwrap_or(0.0);
     let ref_sigma_0 = case.ref_f64("sigma_x_0deg_ply_pa");
-    assert_close(ref_sigma_0, sigma_0, case.meta.tolerance, "sigma_x_0deg_ply");
+    assert_close(
+        ref_sigma_0,
+        sigma_0,
+        case.meta.tolerance,
+        "sigma_x_0deg_ply",
+    );
 }

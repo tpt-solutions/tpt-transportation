@@ -202,11 +202,7 @@ impl TrackGeometryModel {
     ///
     /// which tends to 1.0 at very high frequency (rigid-body
     /// limit) and to 0.0 well below resonance.
-    pub fn transmissibility(
-        &self,
-        mass_per_m: f64,
-        omega_rad_s: f64,
-    ) -> RailResult<f64> {
+    pub fn transmissibility(&self, mass_per_m: f64, omega_rad_s: f64) -> RailResult<f64> {
         if !(mass_per_m.is_finite() && mass_per_m > 0.0) {
             return Err(crate::RailError::Invalid {
                 message: "mass_per_m must be finite and positive".into(),
@@ -249,7 +245,10 @@ mod tests {
     fn vertical_psd_is_monotonic_decreasing() {
         let v = VerticalIrregularity::fra_class6(64, 1e-3, 1.0).unwrap();
         for i in 1..v.psd.len() {
-            assert!(v.psd[i] <= v.psd[i - 1] + 1e-30, "PSD must decrease with frequency");
+            assert!(
+                v.psd[i] <= v.psd[i - 1] + 1e-30,
+                "PSD must decrease with frequency"
+            );
         }
     }
 

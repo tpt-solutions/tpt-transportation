@@ -102,9 +102,7 @@ impl RocketEngineAnalyzer {
     ///   Isp   = F / (m_dot · g0)
     pub fn analyze(&self, input: &RocketEngineInput) -> RocketEngineOutput {
         let gamma = input.gamma;
-        let pr = (input.exit_pressure / input.chamber_pressure)
-            .max(1e-12)
-            .min(1.0);
+        let pr = (input.exit_pressure / input.chamber_pressure).clamp(1e-12, 1.0);
         let expansion_term = (1.0 - pr.powf((gamma - 1.0) / gamma)).max(0.0);
         let gamma_term = (2.0 * gamma * gamma / (gamma - 1.0))
             * (2.0 / (gamma + 1.0)).powf((gamma + 1.0) / (gamma - 1.0));
@@ -122,11 +120,7 @@ impl RocketEngineAnalyzer {
         } else {
             0.0
         };
-        let exit_velocity = if m_dot > 0.0 {
-            thrust / m_dot
-        } else {
-            0.0
-        };
+        let exit_velocity = if m_dot > 0.0 { thrust / m_dot } else { 0.0 };
 
         RocketEngineOutput {
             thrust_n: thrust,

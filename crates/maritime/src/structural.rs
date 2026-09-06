@@ -9,8 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use tpt_tr_structural::fem::{Element, ElementShape, Mesh, Node};
 
-use crate::MaritimeError;
-use crate::MaritimeResult;
+use crate::{MaritimeError, MaritimeResult};
 
 /// Hull-girder section properties at a single station.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -116,7 +115,7 @@ impl HullGirderSolver {
     /// ship length. `n_elements` is the number of beam elements; nodes
     /// are placed uniformly.
     pub fn generate_beam_mesh(&self, length: f64, n_elements: usize) -> MaritimeResult<Mesh> {
-        if !(length > 0.0) {
+        if length <= 0.0 || length.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "length must be > 0".into(),
             });
@@ -150,7 +149,7 @@ impl HullGirderSolver {
         wave_shear_amp_t: f64,
     ) -> MaritimeResult<BendingMomentResult> {
         curve.validate()?;
-        if !(length > 0.0) {
+        if length <= 0.0 || length.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "length must be > 0".into(),
             });
@@ -160,7 +159,6 @@ impl HullGirderSolver {
                 message: "n_stations must be >= 3".into(),
             });
         }
-        let g = 9.80665;
         let dx = length / (n_stations - 1) as f64;
         let mut xs = Vec::with_capacity(n_stations);
         let mut net = Vec::with_capacity(n_stations);
@@ -188,7 +186,6 @@ impl HullGirderSolver {
         }
         let max_sag = bm.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let max_hog = bm.iter().copied().fold(f64::INFINITY, f64::min);
-        let _ = g; // g is reserved for future N-based reporting
         Ok(BendingMomentResult {
             stations_m: xs,
             net_load_t_per_m: net,

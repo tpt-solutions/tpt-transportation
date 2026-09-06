@@ -77,10 +77,7 @@ impl MdoOptimizer {
         Self { problem }
     }
 
-    pub fn optimize(
-        &self,
-        disciplines: &mut [Box<dyn Discipline>],
-    ) -> Result<MdoResult, MdoError> {
+    pub fn optimize(&self, disciplines: &mut [Box<dyn Discipline>]) -> Result<MdoResult, MdoError> {
         match self.problem.strategy {
             CouplingStrategy::Sequential => self.sequential(disciplines),
             CouplingStrategy::Simultaneous => self.simultaneous(disciplines),
@@ -89,10 +86,7 @@ impl MdoOptimizer {
     }
 
     /// Single forward sweep; no iteration. Used as a baseline.
-    fn sequential(
-        &self,
-        disciplines: &mut [Box<dyn Discipline>],
-    ) -> Result<MdoResult, MdoError> {
+    fn sequential(&self, disciplines: &mut [Box<dyn Discipline>]) -> Result<MdoResult, MdoError> {
         for d in disciplines.iter_mut() {
             d.evaluate()?;
         }
@@ -106,10 +100,7 @@ impl MdoOptimizer {
     /// Gauss-Seidel fixed-point iteration: each discipline sees the most
     /// recent outputs of its predecessors. Convergence when the maximum
     /// change in any discipline's outputs falls below tolerance.
-    fn gauss_seidel(
-        &self,
-        disciplines: &mut [Box<dyn Discipline>],
-    ) -> Result<MdoResult, MdoError> {
+    fn gauss_seidel(&self, disciplines: &mut [Box<dyn Discipline>]) -> Result<MdoResult, MdoError> {
         let mut history = Vec::with_capacity(self.problem.max_iterations + 1);
 
         // Initial forward pass.
@@ -175,10 +166,7 @@ impl MdoOptimizer {
 
     /// Simultaneous (Jacobi) fixed-point iteration: each discipline is
     /// evaluated using the previous iterate's coupling values.
-    fn simultaneous(
-        &self,
-        disciplines: &mut [Box<dyn Discipline>],
-    ) -> Result<MdoResult, MdoError> {
+    fn simultaneous(&self, disciplines: &mut [Box<dyn Discipline>]) -> Result<MdoResult, MdoError> {
         let mut history = Vec::with_capacity(self.problem.max_iterations + 1);
 
         for d in disciplines.iter_mut() {

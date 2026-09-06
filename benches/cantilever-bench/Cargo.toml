@@ -9,8 +9,9 @@ authors.workspace = true
 publish = false
 
 [[bench]]
-name = "cantilever-bench"
-path = "src/main.rs"
+name = "cantilever_bench"
+path = "benches/cantilever_bench.rs"
+harness = false
 
 [dependencies]
 tpt-tr-structural = { path = "../../crates/structural" }

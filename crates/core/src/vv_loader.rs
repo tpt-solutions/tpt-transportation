@@ -132,7 +132,10 @@ mod tests {
     #[test]
     fn loads_nafems_le1() {
         let c = GoldenCase::load("nafems", "le1-cantilever");
-        assert_eq!(c.meta.source, "NAFEMS Background to Benchmarks (T1 Solid Mechanics)");
+        assert_eq!(
+            c.meta.source,
+            "NAFEMS Background to Benchmarks (T1 Solid Mechanics)"
+        );
         assert!((c.meta.tolerance - 0.02).abs() < 1e-12);
         let d = c.ref_f64("displacement_tip_y_m");
         assert!((d - -0.020).abs() < 1e-9);

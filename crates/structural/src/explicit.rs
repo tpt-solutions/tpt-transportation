@@ -12,8 +12,10 @@
 use nalgebra::DMatrix;
 use serde::{Deserialize, Serialize};
 
-use crate::fem::{ElementShape, Material, Mesh};
-use crate::{StructuralError, StructuralResult};
+use crate::{
+    fem::{ElementShape, Material, Mesh},
+    StructuralError, StructuralResult,
+};
 
 /// Initial conditions for an explicit run: prescribed displacements,
 /// velocities, and accelerations for every node.
@@ -68,6 +70,8 @@ pub struct ExplicitResult {
     pub displacements: Vec<f64>,
     /// Final nodal velocities.
     pub velocities: Vec<f64>,
+    /// Final nodal accelerations (supporting occupant/peak-g feedback).
+    pub accelerations: Vec<f64>,
     /// Time-step size used (`dt_crit * safety`).
     pub dt: f64,
     /// Element IDs that were eroded during the run.
@@ -237,6 +241,7 @@ impl ExplicitSolver {
         Ok(ExplicitResult {
             displacements: u,
             velocities: v,
+            accelerations: a,
             dt,
             eroded_elements: eroded,
             energy_history: history,
@@ -251,7 +256,7 @@ impl ExplicitSolver {
 fn lumped_mass(mesh: &Mesh, mat: &Material) -> StructuralResult<(Vec<f64>, DMatrix<f64>)> {
     let n_nodes = mesh.nodes.len();
     let mut m = vec![0.0; 3 * n_nodes];
-    let mut m_consistent = DMatrix::<f64>::zeros(3 * n_nodes, 3 * n_nodes);
+    let m_consistent = DMatrix::<f64>::zeros(3 * n_nodes, 3 * n_nodes);
     for element in &mesh.elements {
         if element.element_type != ElementShape::Hex8 {
             return Err(StructuralError::UnsupportedElement {
@@ -371,13 +376,11 @@ fn element_von_mises(
     let lam = e * nu / ((1.0 + nu) * (1.0 - 2.0 * nu));
     let mu = e / (2.0 * (1.0 + nu));
     let mut d = [[0.0; 6]; 6];
-    for i in 0..3 {
-        d[i][i] = lam + 2.0 * mu;
-        for j in 0..3 {
-            if i != j {
-                d[i][j] = lam;
-            }
+    for (i, row) in d.iter_mut().enumerate().take(3) {
+        for val in row.iter_mut().take(3) {
+            *val = lam;
         }
+        row[i] = lam + 2.0 * mu;
     }
     d[3][3] = mu;
     d[4][4] = mu;
@@ -441,7 +444,7 @@ fn element_von_mises(
         + (avg[1] - avg[2]).powi(2)
         + (avg[2] - avg[0]).powi(2)
         + 6.0 * (avg[3] * avg[3] + avg[4] * avg[4] + avg[5] * avg[5]))
-    .sqrt()
+        .sqrt()
         * 0.5;
     Ok(vm)
 }
@@ -463,7 +466,7 @@ fn mat3_inv(m: &[[f64; 3]; 3], inv: f64) -> [[f64; 3]; 3] {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::fem::{Element, ElementShape, Mesh, Node};
+    use crate::fem::{ElementShape, Mesh};
 
     fn build_one_bar() -> (Mesh, Material) {
         let mut mesh = Mesh::new();
@@ -475,10 +478,7 @@ mod tests {
         let n5 = mesh.add_node([0.1, 0.0, 0.1]);
         let n6 = mesh.add_node([0.1, 0.05, 0.1]);
         let n7 = mesh.add_node([0.0, 0.05, 0.1]);
-        mesh.add_element(
-            vec![n0, n1, n2, n3, n4, n5, n6, n7],
-            ElementShape::Hex8,
-        );
+        mesh.add_element(vec![n0, n1, n2, n3, n4, n5, n6, n7], ElementShape::Hex8);
         let mat = Material::new(1.0e7, 0.3, 1.0, 1000.0);
         (mesh, mat)
     }
@@ -508,18 +508,40 @@ mod tests {
         solver.n_steps = 2;
         let result = solver.solve(&mesh, &mat, &ics).unwrap();
         let balance = result.energy_history.last().unwrap();
-        eprintln!("step 2: KE={}, internal={}, total={}", balance.kinetic, balance.internal, balance.total);
+        eprintln!(
+            "step 2: KE={}, internal={}, total={}",
+            balance.kinetic, balance.internal, balance.total
+        );
         for (i, b) in result.energy_history.iter().enumerate().take(5) {
-            eprintln!("step {}: KE={}, internal={}, total={}", i, b.kinetic, b.internal, b.total);
+            eprintln!(
+                "step {}: KE={}, internal={}, total={}",
+                i, b.kinetic, b.internal, b.total
+            );
         }
         let rel_ke = (balance.kinetic - expected_ke).abs() / expected_ke;
         let rel_internal = balance.internal.abs() / expected_ke;
-        assert!(rel_ke < 0.01, "KE drift: ke={}, expected={}, rel={}", balance.kinetic, expected_ke, rel_ke);
-        assert!(rel_internal < 0.01, "Internal energy should remain ~0, got {}", balance.internal);
+        assert!(
+            rel_ke < 0.01,
+            "KE drift: ke={}, expected={}, rel={}",
+            balance.kinetic,
+            expected_ke,
+            rel_ke
+        );
+        assert!(
+            rel_internal < 0.01,
+            "Internal energy should remain ~0, got {}",
+            balance.internal
+        );
         let total_initial = expected_ke;
         let total_final = balance.total;
         let rel_total = (total_final - total_initial).abs() / total_initial;
-        assert!(rel_total < 0.01, "Total energy drift: {} vs {} (rel {})", total_final, total_initial, rel_total);
+        assert!(
+            rel_total < 0.01,
+            "Total energy drift: {} vs {} (rel {})",
+            total_final,
+            total_initial,
+            rel_total
+        );
     }
 
     #[test]
@@ -532,7 +554,10 @@ mod tests {
         mesh.add_element(vec![n0, n1, n2, n3], ElementShape::Quad4);
         let mat = Material::new(1.0e7, 0.3, 1.0, 1000.0);
         let res = ExplicitSolver::critical_dt(&mesh, &mat);
-        assert!(matches!(res, Err(StructuralError::UnsupportedElement { .. })));
+        assert!(matches!(
+            res,
+            Err(StructuralError::UnsupportedElement { .. })
+        ));
     }
 
     #[test]
@@ -540,10 +565,10 @@ mod tests {
         let (mesh, mat) = build_one_bar();
         let mut ics = InitialConditions::zeros(&mesh);
         // Stretch the bar massively so its von Mises is huge.
-        ics.displacements[1 * 3] = 100.0;
-        ics.displacements[2 * 3] = 100.0;
-        ics.displacements[5 * 3] = 100.0;
-        ics.displacements[6 * 3] = 100.0;
+        ics.displacements[3] = 100.0;
+        ics.displacements[6] = 100.0;
+        ics.displacements[15] = 100.0;
+        ics.displacements[18] = 100.0;
         let mut solver = ExplicitSolver::new();
         solver.n_steps = 1;
         solver.erosion_limit = 1.0;

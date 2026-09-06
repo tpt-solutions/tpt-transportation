@@ -341,16 +341,24 @@ fn quad4_shape(xi: f64, eta: f64) -> ([f64; 4], [[f64; 2]; 4]) {
     (n, dn)
 }
 
-fn quad4_stiffness(
-    mesh: &Mesh,
-    element: &Element,
-    mat: &Material,
-) -> SResult<DMatrix<f64>> {
+fn quad4_stiffness(mesh: &Mesh, element: &Element, mat: &Material) -> SResult<DMatrix<f64>> {
     let xs: [[f64; 2]; 4] = [
-        [mesh.nodes[element.conn[0]].x[0], mesh.nodes[element.conn[0]].x[1]],
-        [mesh.nodes[element.conn[1]].x[0], mesh.nodes[element.conn[1]].x[1]],
-        [mesh.nodes[element.conn[2]].x[0], mesh.nodes[element.conn[2]].x[1]],
-        [mesh.nodes[element.conn[3]].x[0], mesh.nodes[element.conn[3]].x[1]],
+        [
+            mesh.nodes[element.conn[0]].x[0],
+            mesh.nodes[element.conn[0]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[1]].x[0],
+            mesh.nodes[element.conn[1]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[2]].x[0],
+            mesh.nodes[element.conn[2]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[3]].x[0],
+            mesh.nodes[element.conn[3]].x[1],
+        ],
     ];
 
     let e = mat.e;
@@ -387,7 +395,10 @@ fn quad4_stiffness(
             });
         }
         let inv_det = 1.0 / det;
-        let jinv = [[j[1][1] * inv_det, -j[0][1] * inv_det], [-j[1][0] * inv_det, j[0][0] * inv_det]];
+        let jinv = [
+            [j[1][1] * inv_det, -j[0][1] * inv_det],
+            [-j[1][0] * inv_det, j[0][0] * inv_det],
+        ];
 
         // Standard B-matrix at the Gauss point (in-plane strains ε_xx, ε_yy).
         let mut grad_x = [0.0; 4];
@@ -474,10 +485,22 @@ fn quad4_stress(
     u: &DVector<f64>,
 ) -> SResult<(f64, [f64; 3])> {
     let xs: [[f64; 2]; 4] = [
-        [mesh.nodes[element.conn[0]].x[0], mesh.nodes[element.conn[0]].x[1]],
-        [mesh.nodes[element.conn[1]].x[0], mesh.nodes[element.conn[1]].x[1]],
-        [mesh.nodes[element.conn[2]].x[0], mesh.nodes[element.conn[2]].x[1]],
-        [mesh.nodes[element.conn[3]].x[0], mesh.nodes[element.conn[3]].x[1]],
+        [
+            mesh.nodes[element.conn[0]].x[0],
+            mesh.nodes[element.conn[0]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[1]].x[0],
+            mesh.nodes[element.conn[1]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[2]].x[0],
+            mesh.nodes[element.conn[2]].x[1],
+        ],
+        [
+            mesh.nodes[element.conn[3]].x[0],
+            mesh.nodes[element.conn[3]].x[1],
+        ],
     ];
     let ue: [f64; 8] = std::array::from_fn(|i| {
         let node = element.conn[i / 2];
@@ -505,7 +528,10 @@ fn quad4_stress(
             }
         }
         let inv_det = 1.0 / (j[0][0] * j[1][1] - j[0][1] * j[1][0]);
-        let jinv = [[j[1][1] * inv_det, -j[0][1] * inv_det], [-j[1][0] * inv_det, j[0][0] * inv_det]];
+        let jinv = [
+            [j[1][1] * inv_det, -j[0][1] * inv_det],
+            [-j[1][0] * inv_det, j[0][0] * inv_det],
+        ];
         let mut b = [[0.0; 8]; 3];
         for a in 0..4 {
             let gx = jinv[0][0] * dn[a][0] + jinv[0][1] * dn[a][1];
@@ -580,11 +606,7 @@ fn hex8_shape(xi: f64, eta: f64, zeta: f64) -> ([f64; 8], [[f64; 3]; 8]) {
     (n, dn)
 }
 
-pub fn hex8_stiffness_pub(
-    mesh: &Mesh,
-    element: &Element,
-    mat: &Material,
-) -> SResult<DMatrix<f64>> {
+pub fn hex8_stiffness_pub(mesh: &Mesh, element: &Element, mat: &Material) -> SResult<DMatrix<f64>> {
     let xs: [[f64; 3]; 8] = std::array::from_fn(|i| {
         let n = &mesh.nodes[element.conn[i]];
         [n.x[0], n.x[1], n.x[2]]
@@ -595,13 +617,11 @@ pub fn hex8_stiffness_pub(
     let lam = e * nu / ((1.0 + nu) * (1.0 - 2.0 * nu));
     let mu = e / (2.0 * (1.0 + nu));
     let mut d = [[0.0; 6]; 6];
-    for i in 0..3 {
-        d[i][i] = lam + 2.0 * mu;
-        for j in 0..3 {
-            if i != j {
-                d[i][j] = lam;
-            }
+    for (i, row) in d.iter_mut().enumerate().take(3) {
+        for val in row.iter_mut().take(3) {
+            *val = lam;
         }
+        row[i] = lam + 2.0 * mu;
     }
     d[3][3] = mu;
     d[4][4] = mu;
@@ -690,13 +710,11 @@ fn hex8_stress(
     let lam = e * nu / ((1.0 + nu) * (1.0 - 2.0 * nu));
     let mu = e / (2.0 * (1.0 + nu));
     let mut d = [[0.0; 6]; 6];
-    for i in 0..3 {
-        d[i][i] = lam + 2.0 * mu;
-        for j in 0..3 {
-            if i != j {
-                d[i][j] = lam;
-            }
+    for (i, row) in d.iter_mut().enumerate().take(3) {
+        for val in row.iter_mut().take(3) {
+            *val = lam;
         }
+        row[i] = lam + 2.0 * mu;
     }
     d[3][3] = mu;
     d[4][4] = mu;
@@ -751,22 +769,18 @@ fn hex8_stress(
         + (avg[1] - avg[2]).powi(2)
         + (avg[2] - avg[0]).powi(2)
         + 6.0 * (avg[3] * avg[3] + avg[4] * avg[4] + avg[5] * avg[5]))
-    .sqrt()
+        .sqrt()
         * 0.5;
     Ok((vm, pr))
 }
 
 fn principal3d(s: &[f64; 6]) -> [f64; 3] {
-    let mut a = [
-        [s[0], s[3], s[5]],
-        [s[3], s[1], s[4]],
-        [s[5], s[4], s[2]],
-    ];
+    let mut a = [[s[0], s[3], s[5]], [s[3], s[1], s[4]], [s[5], s[4], s[2]]];
     for _ in 0..50 {
         let mut off = 0.0;
-        for p in 0..3 {
-            for q in (p + 1)..3 {
-                off += a[p][q] * a[p][q];
+        for (p, row) in a.iter().enumerate() {
+            for &val in row.iter().skip(p + 1) {
+                off += val * val;
             }
         }
         if off < 1.0e-30 {
@@ -787,10 +801,8 @@ fn principal3d(s: &[f64; 6]) -> [f64; 3] {
                     ap[k] = c * a[p][k] - sn * a[q][k];
                     aq[k] = sn * a[p][k] + c * a[q][k];
                 }
-                for k in 0..3 {
-                    a[p][k] = ap[k];
-                    a[q][k] = aq[k];
-                }
+                a[p].copy_from_slice(&ap);
+                a[q].copy_from_slice(&aq);
                 let mut apk = [0.0; 3];
                 let mut aqk = [0.0; 3];
                 for k in 0..3 {
@@ -850,10 +862,10 @@ mod tests {
         let dy = height / ny as f64;
         let mut idx = vec![vec![0usize; ny + 1]; nx + 1];
         for j in 0..=ny {
-            for i in 0..=nx {
+            for (i, col) in idx.iter_mut().enumerate() {
                 let x = [i as f64 * dx, j as f64 * dy - 0.5 * height, 0.0];
                 let id = mesh.add_node(x);
-                idx[i][j] = id;
+                col[j] = id;
             }
         }
         for j in 0..ny {
@@ -863,14 +875,14 @@ mod tests {
             }
         }
         let mut bcs = BoundaryConditions::new();
-        for j in 0..=ny {
-            bcs.pin(idx[0][j], 0, 0.0);
-            bcs.pin(idx[0][j], 1, 0.0);
+        for &node in idx[0].iter() {
+            bcs.pin(node, 0, 0.0);
+            bcs.pin(node, 1, 0.0);
         }
         let mut loads = Loads::new();
         let per = p / ((ny + 1) as f64);
-        for j in 0..=ny {
-            loads.push(idx[nx][j], 1, per);
+        for &node in idx[nx].iter() {
+            loads.push(node, 1, per);
         }
         (mesh, bcs, loads)
     }
@@ -911,7 +923,9 @@ mod tests {
 
         let (mesh, bcs, loads) = cantilever_quad4(l, h, 40, 20, p);
         let mat = Material::new(e, nu, t, 2700.0);
-        let result = LinearStaticSolver::new().solve(&mesh, &mat, &bcs, &loads).unwrap();
+        let result = LinearStaticSolver::new()
+            .solve(&mesh, &mat, &bcs, &loads)
+            .unwrap();
         let nx = 40usize;
         let ny = 20usize;
         let row = ny / 2;
@@ -929,7 +943,9 @@ mod tests {
     fn cantilever_quad4_reactions_match_applied_load() {
         let (mesh, bcs, loads) = cantilever_quad4(2.0, 0.1, 30, 10, 500.0);
         let mat = Material::new(70.0e9, 0.0, 0.01, 2700.0);
-        let result = LinearStaticSolver::new().solve(&mesh, &mat, &bcs, &loads).unwrap();
+        let result = LinearStaticSolver::new()
+            .solve(&mesh, &mat, &bcs, &loads)
+            .unwrap();
         let mut ry_sum = 0.0;
         let mut rx_sum = 0.0;
         for (i, bc) in bcs.dirichlet.iter().enumerate() {
@@ -958,7 +974,10 @@ mod tests {
         let bcs = BoundaryConditions::new();
         let loads = Loads::new();
         let res = LinearStaticSolver::new().solve(&mesh, &mat, &bcs, &loads);
-        assert!(matches!(res, Err(StructuralError::UnsupportedElement { .. })));
+        assert!(matches!(
+            res,
+            Err(StructuralError::UnsupportedElement { .. })
+        ));
     }
 
     #[test]
@@ -979,7 +998,9 @@ mod tests {
         bcs.pin(n1, 0, 1.0 * strain);
         bcs.pin(n2, 0, 1.0 * strain);
         let loads = Loads::new();
-        let result = LinearStaticSolver::new().solve(&mesh, &mat, &bcs, &loads).unwrap();
+        let result = LinearStaticSolver::new()
+            .solve(&mesh, &mat, &bcs, &loads)
+            .unwrap();
         let vm = result.von_mises[0];
         assert!(approx_eq(vm, 1.0, 0.05));
     }
@@ -999,11 +1020,11 @@ mod tests {
         let mat = Material::new(1.0, 0.3, 1.0, 1.0);
         let ke = hex8_stiffness_pub(&mesh, &mesh.elements[eid], &mat).unwrap();
         // Rigid body translation in x: u = [δ, 0, 0, δ, 0, 0, ...] of length 24.
-        let mut u = vec![0.0; 24];
+        let mut u = [0.0; 24];
         for a in 0..8 {
             u[a * 3] = 1.0;
         }
-        let mut ku = vec![0.0; 24];
+        let mut ku = [0.0; 24];
         for i in 0..24 {
             for j in 0..24 {
                 ku[i] += ke[(i, j)] * u[j];

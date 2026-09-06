@@ -16,9 +16,7 @@
 //!
 //! Run with: `cargo run -p train-wheel-rail-contact --release`.
 
-use tpt_tr_rail::contact::{
-    ContactModel, Wheel, WheelRailContact,
-};
+use tpt_tr_rail::contact::{ContactModel, Wheel, WheelRailContact};
 
 const AXLE_LOAD_N: f64 = 170_000.0;
 const WHEEL_RADIUS_M: f64 = 0.46;
@@ -47,12 +45,14 @@ fn main() {
     .expect("contact");
 
     let geom = contact.contact_geometry().expect("geometry");
-    let creep = contact
-        .creep_forces(NU_X, NU_Y, NU_SPIN)
-        .expect("creep");
+    let creep = contact.creep_forces(NU_X, NU_Y, NU_SPIN).expect("creep");
 
     println!("Wheel/rail contact analysis (freight wheelset)");
-    println!("  Axle load:        {:>7.1} kN  (per wheel: {:>6.1} kN)", AXLE_LOAD_N / 1000.0, wheel_load_n / 1000.0);
+    println!(
+        "  Axle load:        {:>7.1} kN  (per wheel: {:>6.1} kN)",
+        AXLE_LOAD_N / 1000.0,
+        wheel_load_n / 1000.0
+    );
     println!("  Wheel radius:     {:>7.3} m", WHEEL_RADIUS_M);
     println!("  Rail-head radius: {:>7.3} m", RAIL_HEAD_RADIUS_M);
     println!();
@@ -63,9 +63,18 @@ fn main() {
     println!("  peak pressure {:>10.2} MPa", geom.p_max / 1.0e6);
     println!();
     println!("Kalker creep forces (nu_x={NU_X:.0e}, nu_y={NU_Y:.0e}, nu_spin={NU_SPIN:.0e}):");
-    println!("  F_x (longitudinal): {:>9.3} kN", creep.longitudinal_force_n / 1000.0);
-    println!("  F_y (lateral):      {:>9.3} kN", creep.lateral_force_n / 1000.0);
-    println!("  M_z (spin moment):  {:>9.3} kN.m", creep.spin_moment_nm / 1000.0);
+    println!(
+        "  F_x (longitudinal): {:>9.3} kN",
+        creep.longitudinal_force_n / 1000.0
+    );
+    println!(
+        "  F_y (lateral):      {:>9.3} kN",
+        creep.lateral_force_n / 1000.0
+    );
+    println!(
+        "  M_z (spin moment):  {:>9.3} kN.m",
+        creep.spin_moment_nm / 1000.0
+    );
 
     assert!(geom.a > 0.0 && geom.b > 0.0, "non-zero contact patch");
     assert!(geom.p_max > 0.0, "non-zero peak pressure");

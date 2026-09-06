@@ -87,13 +87,20 @@ fn main() {
     let i = T * H.powi(3) / 12.0;
     let analytical = P * L.powi(3) / (3.0 * E * i);
 
-    println!("Mesh: {} nodes, {} quad4 elements", mesh.nodes.len(), mesh.elements.len());
+    println!(
+        "Mesh: {} nodes, {} quad4 elements",
+        mesh.nodes.len(),
+        mesh.elements.len()
+    );
     println!("Tip deflection (FEM):    {:.6e} m", tip);
     println!("Tip deflection (analyt): {:.6e} m", analytical);
     println!("Max von Mises stress:    {:.3e} Pa", vm);
     let rel = ((tip - analytical) / analytical).abs();
     println!("Relative error:          {:.2}%", rel * 100.0);
 
-    assert!(rel < 0.05, "FEM tip deflection diverges from Euler-Bernoulli by > 5%");
+    assert!(
+        rel < 0.05,
+        "FEM tip deflection diverges from Euler-Bernoulli by > 5%"
+    );
     println!("OK: within 5% of analytical Euler-Bernoulli.");
 }

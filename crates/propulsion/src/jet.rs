@@ -156,8 +156,7 @@ impl JetEngineAnalyzer {
         // Turbine: work balance W_t = W_c / (η_m * η_t).
         let eta_t = input.turbine_efficiency;
         let n_t = 1.0 - (1.0 - eta_t) * gamma_g;
-        let t5_target =
-            (t4 - (t3 - t2) / (input.mechanical_efficiency * eta_t)).max(t4 * 0.4);
+        let t5_target = (t4 - (t3 - t2) / (input.mechanical_efficiency * eta_t)).max(t4 * 0.4);
         let pressure_ratio_turbine_actual = if input.pressure_ratio_turbine > 0.0 {
             input.pressure_ratio_turbine
         } else {
@@ -168,7 +167,7 @@ impl JetEngineAnalyzer {
 
         // Nozzle: isentropic expansion to ambient.
         let p6 = p5 * input.pressure_ratio_nozzle;
-        let pr_nozzle = (p0 / p5).max(1e-12).min(1.0);
+        let pr_nozzle = (p0 / p5).clamp(1e-12, 1.0);
         let t6_ambient = t5 * pr_nozzle.powf(gamma_g);
         let t6 = t5 * (p6 / p5).powf(gamma_g);
 
@@ -227,10 +226,7 @@ impl JetEngineAnalyzer {
                 * input.nozzle_efficiency,
         };
 
-        JetEngineCycleOutput {
-            cycle,
-            performance,
-        }
+        JetEngineCycleOutput { cycle, performance }
     }
 
     pub fn thrust_specific_fuel_consumption(&self, cycle: &JetEngineCycleOutput) -> TsfcResult {
@@ -247,8 +243,12 @@ impl JetEngineAnalyzer {
     pub fn tsfc_turbofan(&self, p: &TurbofanParams) -> TsfcResult {
         let tau_lambda = p.turbine_inlet_temperature / 288.15;
         let g_c = p.gamma_cold;
-        let tau_c = p.pressure_ratio.powf((g_c - 1.0) / g_c / p.efficiency_compressor);
-        let tau_f = p.fan_pressure_ratio.powf((g_c - 1.0) / g_c / p.efficiency_compressor);
+        let tau_c = p
+            .pressure_ratio
+            .powf((g_c - 1.0) / g_c / p.efficiency_compressor);
+        let tau_f = p
+            .fan_pressure_ratio
+            .powf((g_c - 1.0) / g_c / p.efficiency_compressor);
         let tau_t = 1.0
             - (tau_lambda / p.efficiency_turbine) * (tau_c - 1.0)
             - p.bypass_ratio * (tau_f - 1.0);

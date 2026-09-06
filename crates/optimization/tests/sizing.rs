@@ -3,7 +3,7 @@
 
 //! Integration tests for the sizing optimizer.
 
-use tpt_tr_optimization::{SizingOptimizer, SizingProblem, SizingMesh};
+use tpt_tr_optimization::{SizingMesh, SizingOptimizer, SizingProblem};
 
 #[test]
 fn sizing_runs_and_returns_result() {

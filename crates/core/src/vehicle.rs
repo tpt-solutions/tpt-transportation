@@ -37,9 +37,9 @@ impl MassProperties {
     /// `tol` (element-wise absolute tolerance).
     pub fn is_symmetric(&self, tol: f64) -> bool {
         let t = &self.inertia_tensor;
-        for i in 0..3 {
-            for j in 0..3 {
-                if (t[i][j] - t[j][i]).abs() > tol {
+        for (i, row) in t.iter().enumerate() {
+            for (j, &val) in row.iter().enumerate() {
+                if (val - t[j][i]).abs() > tol {
                     return false;
                 }
             }

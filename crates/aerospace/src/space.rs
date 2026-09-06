@@ -169,11 +169,7 @@ pub struct HohmannTransfer {
 
 /// Compute Tsiolkovsky rocket equation: propellant mass for a
 /// given delta-V, initial mass and specific impulse.
-pub fn tsiolkovsky_propellant(
-    initial_mass_kg: f64,
-    delta_v: f64,
-    isp_s: f64,
-) -> (f64, f64) {
+pub fn tsiolkovsky_propellant(initial_mass_kg: f64, delta_v: f64, isp_s: f64) -> (f64, f64) {
     let g = 9.80665;
     let ve = isp_s * g;
     if ve <= 0.0 || initial_mass_kg <= 0.0 {
@@ -254,7 +250,8 @@ pub fn thermal_vacuum_analysis(
     let q_internal = sc.internal_heat_w;
     let sunlit_abs = q_solar + q_albedo + q_earth_ir + q_internal;
     let eclipse_abs = q_earth_ir * 0.3 + q_internal;
-    let orbit_avg_abs = (1.0 - input.eclipse_fraction) * sunlit_abs + input.eclipse_fraction * eclipse_abs;
+    let orbit_avg_abs =
+        (1.0 - input.eclipse_fraction) * sunlit_abs + input.eclipse_fraction * eclipse_abs;
 
     // Hot and cold cases for equilibrium temperature.
     let hot_t = (sunlit_abs / (eps * STEFAN_BOLTZMANN * s)).powf(0.25);

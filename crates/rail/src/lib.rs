@@ -24,9 +24,7 @@ pub mod contact;
 pub mod dynamics;
 pub mod track;
 
-pub use aero::{
-    CrosswindStability, SlipstreamDecay, TrainAerodynamics, TunnelPressurePulse,
-};
+pub use aero::{CrosswindStability, SlipstreamDecay, TrainAerodynamics, TunnelPressurePulse};
 pub use contact::{
     ContactModel, ContactPatchGeometry, CreepForces, Wheel, WheelRailContact, WheelWear,
 };
@@ -34,8 +32,7 @@ pub use dynamics::{
     CurvingResult, HuntingStability, RailVehicle, RailVehicleDynamics, RideQualityResult,
 };
 pub use track::{
-    Ballast, IrregularitySpectrum, TrackGeometryModel, VerticalIrregularity,
-    AlignmentIrregularity,
+    AlignmentIrregularity, Ballast, IrregularitySpectrum, TrackGeometryModel, VerticalIrregularity,
 };
 
 /// Crate-wide error type.

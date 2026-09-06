@@ -25,19 +25,19 @@ pub const EARTH_IR_FLUX_W_M2: f64 = 237.0;
 pub enum ThermalError {
     /// Absorptivity was outside `(0, 1]`.
     #[error("absorptivity {0} must be in (0, 1]")]
-    InvalidAbsorptivity(f64),
+    AbsorptivityOutsideRange(f64),
 
     /// Emissivity was outside `[0, 1]`.
     #[error("emissivity {0} must be in [0, 1]")]
-    InvalidEmissivity(f64),
+    EmissivityOutsideRange(f64),
 
     /// Radiating area was non-positive.
     #[error("radiating area must be > 0, got {0}")]
-    InvalidArea(f64),
+    NonPositiveRadiatingArea(f64),
 
     /// Eclipse geometry produced an out-of-range result.
     #[error("invalid eclipse geometry: {0}")]
-    InvalidEclipse(String),
+    EclipseGeometryInvalid(String),
 }
 
 /// Incoming environmental heat fluxes on the spacecraft surfaces (W/m²).
@@ -164,18 +164,20 @@ impl SpaceThermalAnalyzer {
         balance: &ThermalBalance,
         env: &ThermalEnvironment,
     ) -> Result<ThermalBalanceResult, ThermalError> {
-        if !(balance.absorptivity.is_finite() && balance.absorptivity > 0.0 && balance.absorptivity <= 1.0)
+        if !(balance.absorptivity.is_finite()
+            && balance.absorptivity > 0.0
+            && balance.absorptivity <= 1.0)
         {
-            return Err(ThermalError::InvalidAbsorptivity(balance.absorptivity));
+            return Err(ThermalError::AbsorptivityOutsideRange(balance.absorptivity));
         }
         if !(balance.emissivity.is_finite() && (0.0..=1.0).contains(&balance.emissivity)) {
-            return Err(ThermalError::InvalidEmissivity(balance.emissivity));
+            return Err(ThermalError::EmissivityOutsideRange(balance.emissivity));
         }
         if !(balance.area_m2.is_finite() && balance.area_m2 > 0.0) {
-            return Err(ThermalError::InvalidArea(balance.area_m2));
+            return Err(ThermalError::NonPositiveRadiatingArea(balance.area_m2));
         }
         if balance.emissivity <= 0.0 {
-            return Err(ThermalError::InvalidEmissivity(balance.emissivity));
+            return Err(ThermalError::EmissivityOutsideRange(balance.emissivity));
         }
 
         let absorbed = balance.absorbed_power(env);
@@ -207,23 +209,23 @@ impl SpaceThermalAnalyzer {
         body_radius_km: f64,
     ) -> Result<EclipseResult, ThermalError> {
         if !(semi_major_axis_km.is_finite() && semi_major_axis_km > 0.0) {
-            return Err(ThermalError::InvalidEclipse(format!(
+            return Err(ThermalError::EclipseGeometryInvalid(format!(
                 "semi-major axis must be > 0, got {semi_major_axis_km}"
             )));
         }
         if !(body_radius_km.is_finite() && body_radius_km > 0.0) {
-            return Err(ThermalError::InvalidEclipse(format!(
+            return Err(ThermalError::EclipseGeometryInvalid(format!(
                 "body radius must be > 0, got {body_radius_km}"
             )));
         }
         if semi_major_axis_km <= body_radius_km {
-            return Err(ThermalError::InvalidEclipse(format!(
+            return Err(ThermalError::EclipseGeometryInvalid(format!(
                 "semi-major axis {semi_major_axis_km} km must exceed body radius {body_radius_km} km"
             )));
         }
         let ratio2 = (body_radius_km / semi_major_axis_km).powi(2);
         if ratio2 > 1.0 {
-            return Err(ThermalError::InvalidEclipse(format!(
+            return Err(ThermalError::EclipseGeometryInvalid(format!(
                 "body/sma ratio squared {ratio2} > 1"
             )));
         }
@@ -234,15 +236,16 @@ impl SpaceThermalAnalyzer {
                 eccentricity: 0.0,
                 eclipse_fraction: 0.0,
                 eclipse_duration_s: 0.0,
-                period_s: 2.0 * std::f64::consts::PI
+                period_s: 2.0
+                    * std::f64::consts::PI
                     * (semi_major_axis_km.powi(3) / crate::orbital::MU_EARTH_KM3_S2).sqrt(),
             });
         }
         let angle = cos_arg.acos();
         let fraction = angle / std::f64::consts::PI;
-        let period =
-            2.0 * std::f64::consts::PI * (semi_major_axis_km.powi(3) / crate::orbital::MU_EARTH_KM3_S2)
-                .sqrt();
+        let period = 2.0
+            * std::f64::consts::PI
+            * (semi_major_axis_km.powi(3) / crate::orbital::MU_EARTH_KM3_S2).sqrt();
         Ok(EclipseResult {
             semi_major_axis_km,
             eccentricity: 0.0,

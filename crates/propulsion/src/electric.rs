@@ -113,11 +113,7 @@ impl ElectricPropulsionAnalyzer {
     ///
     /// with default coefficients chosen so the map peaks at the
     /// motor's sweet-spot and falls off in both directions.
-    pub fn motor_efficiency_at_operating_point(
-        &self,
-        speed_rad_s: f64,
-        torque_nm: f64,
-    ) -> f64 {
+    pub fn motor_efficiency_at_operating_point(&self, speed_rad_s: f64, torque_nm: f64) -> f64 {
         let eta_max = self.motor.max_efficiency.clamp(0.0, 1.0);
         let dw = (speed_rad_s - self.motor.max_efficiency_speed).abs();
         let dt = (torque_nm - self.motor.max_efficiency_torque).abs();
@@ -198,8 +194,8 @@ impl ElectricPropulsionAnalyzer {
                 self.motor.max_efficiency_torque
             };
             let eta = self.motor_efficiency_at_operating_point(motor_speed, motor_torque);
-            let electrical_power = wheel_power.max(0.0) / eta.max(0.05)
-                + self.battery.auxiliary_power_w;
+            let electrical_power =
+                wheel_power.max(0.0) / eta.max(0.05) + self.battery.auxiliary_power_w;
 
             energy_j += electrical_power * dt;
             weighted_wheel_power += wheel_power.max(0.0) * dt;
@@ -236,11 +232,7 @@ impl ElectricPropulsionAnalyzer {
 
     /// Convenience wrapper that produces a `PropulsionPerformance` snapshot
     /// at a single operating point.
-    pub fn performance_at(
-        &self,
-        speed_rad_s: f64,
-        torque_nm: f64,
-    ) -> PropulsionPerformance {
+    pub fn performance_at(&self, speed_rad_s: f64, torque_nm: f64) -> PropulsionPerformance {
         let eta = self.motor_efficiency_at_operating_point(speed_rad_s, torque_nm);
         let power_out = torque_nm.abs() * speed_rad_s.abs();
         let power_in = power_out / eta.max(0.05);

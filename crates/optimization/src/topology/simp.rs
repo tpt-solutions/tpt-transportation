@@ -4,9 +4,7 @@
 //! SIMP topology optimization driver.
 
 use crate::topology::fem::{solve, FixedDof, LoadCase, StructuredMesh2D};
-use crate::topology::{
-    TopologyError, TopologyProblem, TopologyResult,
-};
+use crate::topology::{TopologyError, TopologyProblem, TopologyResult};
 
 /// Topology optimizer supporting the SIMP / Level-Set / ESO / BESO methods.
 ///
@@ -41,11 +39,8 @@ impl TopologyOptimizer {
             ));
         }
 
-        let mesh = StructuredMesh2D::new(
-            self.problem.nx,
-            self.problem.ny,
-            self.problem.element_size,
-        );
+        let mesh =
+            StructuredMesh2D::new(self.problem.nx, self.problem.ny, self.problem.element_size);
         let n_elem = mesh.num_elements();
 
         // Initialize densities uniformly at the target volume fraction.
@@ -67,8 +62,15 @@ impl TopologyOptimizer {
         let mut history = Vec::with_capacity(self.problem.max_iterations + 1);
 
         // Initial solve.
-        let (mut u, mut c) = solve(&mesh, &x, self.problem.youngs_modulus, self.problem.penalization, &load, &fixed)
-            .ok_or_else(|| TopologyError::InvalidInput("FEM solve failed at init".to_string()))?;
+        let (mut u, mut c) = solve(
+            &mesh,
+            &x,
+            self.problem.youngs_modulus,
+            self.problem.penalization,
+            &load,
+            &fixed,
+        )
+        .ok_or_else(|| TopologyError::InvalidInput("FEM solve failed at init".to_string()))?;
         history.push(c);
 
         let mut converged = false;
@@ -79,7 +81,12 @@ impl TopologyOptimizer {
             iter += 1;
 
             // Sensitivity: dc/dx_e = -p * x_e^(p-1) * u_e^T K0_e u_e.
-            let ce = element_compliance(&mesh, &u, self.problem.youngs_modulus, self.problem.penalization);
+            let ce = element_compliance(
+                &mesh,
+                &u,
+                self.problem.youngs_modulus,
+                self.problem.penalization,
+            );
             // OC update with density filter.
             let updated = oc_update(
                 &mesh,
@@ -99,7 +106,14 @@ impl TopologyOptimizer {
             }
 
             // Re-solve.
-            match solve(&mesh, &x, self.problem.youngs_modulus, self.problem.penalization, &load, &fixed) {
+            match solve(
+                &mesh,
+                &x,
+                self.problem.youngs_modulus,
+                self.problem.penalization,
+                &load,
+                &fixed,
+            ) {
                 Some((u_new, c_new)) => {
                     u = u_new;
                     c = c_new;
@@ -144,7 +158,12 @@ fn mbb_bc(mesh: &StructuredMesh2D) -> (Vec<usize>, usize, usize) {
 }
 
 /// Per-element compliance u_e^T K0_e u_e.
-fn element_compliance(mesh: &StructuredMesh2D, u: &nalgebra::DVector<f64>, e0: f64, penal: f64) -> Vec<f64> {
+fn element_compliance(
+    mesh: &StructuredMesh2D,
+    u: &nalgebra::DVector<f64>,
+    e0: f64,
+    penal: f64,
+) -> Vec<f64> {
     let mut ce = vec![0.0_f64; mesh.num_elements()];
     for ex in 0..mesh.nx {
         for ey in 0..mesh.ny {
@@ -238,12 +257,7 @@ fn oc_update(
 }
 
 /// Simple convolution density filter: x_filt_e = sum(H * x_ei) / sum(H).
-fn density_filter(
-    mesh: &StructuredMesh2D,
-    x: &[f64],
-    sens: &[f64],
-    r_min: f64,
-) -> Vec<f64> {
+fn density_filter(mesh: &StructuredMesh2D, x: &[f64], sens: &[f64], r_min: f64) -> Vec<f64> {
     let n_elem = mesh.num_elements();
     let mut num = vec![0.0_f64; n_elem];
     let mut den = vec![0.0_f64; n_elem];
@@ -279,7 +293,11 @@ fn density_filter(
 
     let mut out = vec![0.0_f64; n_elem];
     for e in 0..n_elem {
-        out[e] = if den[e] > 0.0 { num[e] / den[e] } else { sens[e] };
+        out[e] = if den[e] > 0.0 {
+            num[e] / den[e]
+        } else {
+            sens[e]
+        };
     }
     out
 }

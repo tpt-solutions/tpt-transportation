@@ -235,10 +235,22 @@ impl RailVehicleDynamics {
 
         // Build A as a 4×4 matrix (state vector x = [y, ψ, ẏ, ψ̇]).
         let a_mat = nalgebra::Matrix4::new(
-            0.0, 0.0, 1.0, 0.0,
-            0.0, 0.0, 0.0, 1.0,
-            -k_g / m, 0.0, -c_lat / m, 0.0,
-            0.0, -k_psi / ixx, 0.0, -c_psi / ixx,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            -k_g / m,
+            0.0,
+            -c_lat / m,
+            0.0,
+            0.0,
+            -k_psi / ixx,
+            0.0,
+            -c_psi / ixx,
         );
 
         let eig = a_mat.complex_eigenvalues();
@@ -262,14 +274,27 @@ impl RailVehicleDynamics {
             pairs.push((0.0, 0.0));
         }
         let eigenvalues = [
-            Complex { re: pairs[0].0, im: pairs[0].1 },
-            Complex { re: pairs[1].0, im: pairs[1].1 },
+            Complex {
+                re: pairs[0].0,
+                im: pairs[0].1,
+            },
+            Complex {
+                re: pairs[1].0,
+                im: pairs[1].1,
+            },
         ];
 
-        let max_real = eigenvalues.iter().map(|c| c.re).fold(f64::NEG_INFINITY, f64::max);
+        let max_real = eigenvalues
+            .iter()
+            .map(|c| c.re)
+            .fold(f64::NEG_INFINITY, f64::max);
         let max_im = eigenvalues.iter().map(|c| c.im).fold(0.0_f64, f64::max);
         let modulus = (max_real * max_real + max_im * max_im).sqrt();
-        let damping_ratio = if modulus > 0.0 { max_real / modulus } else { 0.0 };
+        let damping_ratio = if modulus > 0.0 {
+            max_real / modulus
+        } else {
+            0.0
+        };
         let hunting_frequency_hz = max_im / (2.0 * std::f64::consts::PI);
 
         Ok(HuntingStability {
@@ -517,7 +542,11 @@ mod tests {
         let r1 = analyzer.curving_analysis(1000.0, 30.0).unwrap();
         let r2 = analyzer.curving_analysis(2000.0, 30.0).unwrap();
         // Centripetal force halves when radius doubles.
-        assert!(approx_eq(r1.centripetal_force_n / r2.centripetal_force_n, 2.0, 1e-9));
+        assert!(approx_eq(
+            r1.centripetal_force_n / r2.centripetal_force_n,
+            2.0,
+            1e-9
+        ));
     }
 
     #[test]
@@ -526,7 +555,11 @@ mod tests {
         let analyzer = RailVehicleDynamics::new(veh).unwrap();
         let v1 = analyzer.curving_analysis(1000.0, 20.0).unwrap();
         let v2 = analyzer.curving_analysis(1000.0, 40.0).unwrap();
-        assert!(approx_eq(v2.centripetal_force_n / v1.centripetal_force_n, 4.0, 1e-9));
+        assert!(approx_eq(
+            v2.centripetal_force_n / v1.centripetal_force_n,
+            4.0,
+            1e-9
+        ));
     }
 
     #[test]

@@ -186,12 +186,18 @@ impl AerodynamicsAnalyzer {
         let eps = 1.0_f64.to_radians();
 
         let c_p = self.calculate_coefficients(
-            FlightCondition { alpha: condition.alpha + eps, ..condition },
+            FlightCondition {
+                alpha: condition.alpha + eps,
+                ..condition
+            },
             table,
             cd0,
         );
         let c_m = self.calculate_coefficients(
-            FlightCondition { alpha: condition.alpha - eps, ..condition },
+            FlightCondition {
+                alpha: condition.alpha - eps,
+                ..condition
+            },
             table,
             cd0,
         );
@@ -200,12 +206,18 @@ impl AerodynamicsAnalyzer {
         let cm_alpha = (c_p.cm - c_m.cm) / (2.0 * eps);
 
         let c_bp = self.calculate_coefficients(
-            FlightCondition { beta: condition.beta + eps, ..condition },
+            FlightCondition {
+                beta: condition.beta + eps,
+                ..condition
+            },
             table,
             cd0,
         );
         let c_bm = self.calculate_coefficients(
-            FlightCondition { beta: condition.beta - eps, ..condition },
+            FlightCondition {
+                beta: condition.beta - eps,
+                ..condition
+            },
             table,
             cd0,
         );
@@ -245,7 +257,10 @@ mod tests {
     #[test]
     fn airfoil_table_interpolation() {
         let alpha: Vec<f64> = (-5..=15).map(|d| (d as f64).to_radians()).collect();
-        let cl: Vec<f64> = alpha.iter().map(|a| 2.0 * std::f64::consts::PI * a).collect();
+        let cl: Vec<f64> = alpha
+            .iter()
+            .map(|a| 2.0 * std::f64::consts::PI * a)
+            .collect();
         let cd: Vec<f64> = alpha.iter().map(|_| 0.01).collect();
         let cm: Vec<f64> = alpha.iter().map(|_| 0.0).collect();
         let table = AirfoilTable::new(alpha, cl, cd, cm);
@@ -305,6 +320,10 @@ mod tests {
             alpha: 0.0,
             beta: 0.0,
         };
-        assert!(approx_eq(cond.dynamic_pressure(), 0.5 * 1.225 * 2500.0, 1e-12));
+        assert!(approx_eq(
+            cond.dynamic_pressure(),
+            0.5 * 1.225 * 2500.0,
+            1e-12
+        ));
     }
 }

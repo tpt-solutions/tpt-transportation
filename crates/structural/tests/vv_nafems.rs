@@ -17,7 +17,11 @@ fn build_cantilever_quad4(length: f64, height: f64, nx: usize, ny: usize) -> Mes
         for i in 0..=nx {
             nodes.push(Node {
                 id: j * (nx + 1) + i,
-                x: [i as f64 * length / nx as f64, j as f64 * height / ny as f64, 0.0],
+                x: [
+                    i as f64 * length / nx as f64,
+                    j as f64 * height / ny as f64,
+                    0.0,
+                ],
             });
         }
     }

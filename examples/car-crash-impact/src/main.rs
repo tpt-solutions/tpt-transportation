@@ -14,9 +14,7 @@
 //!
 //! Run with: `cargo run -p car-crash-impact --release`.
 
-use tpt_tr_automotive::crash::{
-    AccelPoint, BarrierType, CrashAnalyzer, CrashConfiguration,
-};
+use tpt_tr_automotive::crash::{AccelPoint, BarrierType, CrashAnalyzer, CrashConfiguration};
 
 /// Vehicle curb mass (kg). A typical mid-size sedan.
 const VEHICLE_MASS: f64 = 1500.0;
@@ -64,18 +62,39 @@ fn main() {
     let result = analyzer.simulate(&accel_trace);
 
     println!("=== Car Crash Impact ===");
-    println!("Vehicle model:    {} lumped masses, m_total = {:.1} kg", N_MASSES, VEHICLE_MASS);
-    println!("Impact speed:     {:.2} m/s ({} km/h)", IMPACT_SPEED, IMPACT_SPEED * 3.6);
-    println!("Sim duration:     {:.3} s ({} steps, dt = {:.2e} s)", T_END, accel_trace.len(), DT);
+    println!(
+        "Vehicle model:    {} lumped masses, m_total = {:.1} kg",
+        N_MASSES, VEHICLE_MASS
+    );
+    println!(
+        "Impact speed:     {:.2} m/s ({} km/h)",
+        IMPACT_SPEED,
+        IMPACT_SPEED * 3.6
+    );
+    println!(
+        "Sim duration:     {:.3} s ({} steps, dt = {:.2e} s)",
+        T_END,
+        accel_trace.len(),
+        DT
+    );
     println!();
     println!("--- Structural response ---");
-    println!("Peak acceleration:    {:>10.2} m/s^2  ({:>5.1} g)", result.peak_acceleration, result.chest_g);
+    println!(
+        "Peak acceleration:    {:>10.2} m/s^2  ({:>5.1} g)",
+        result.peak_acceleration, result.chest_g
+    );
     println!("Front intrusion:      {:>10.4} m", intrusion);
     println!();
     println!("--- Occupant injury metrics ---");
     println!("HIC15:                {:>10.2}", result.hic15);
-    println!("Chest deflection:     {:>10.2} g  (limit ~60 g)", result.chest_g);
-    println!("Femur load:           {:>10.2} kN (FMVSS 208 limit ~10 kN)", result.femur_load_kN);
+    println!(
+        "Chest deflection:     {:>10.2} g  (limit ~60 g)",
+        result.chest_g
+    );
+    println!(
+        "Femur load:           {:>10.2} kN (FMVSS 208 limit ~10 kN)",
+        result.femur_load_kN
+    );
     println!("Intrusion estimate:   {:>10.4} m", result.intrusion);
 }
 
@@ -89,12 +108,9 @@ fn simulate_train() -> (Vec<AccelPoint>, f64) {
     // Initial positions of the N masses. Mass 0 is at the front (x = 0);
     // the chain extends in the +x direction. All masses move in -x at the
     // impact speed.
-    let mut x = vec![0.0_f64; N_MASSES];
-    let mut v = vec![-IMPACT_SPEED; N_MASSES];
-    for i in 0..N_MASSES {
-        x[i] = i as f64 * REST_SEGMENT_LENGTH;
-    }
-    let mut a = vec![0.0_f64; N_MASSES];
+    let mut x: [f64; N_MASSES] = std::array::from_fn(|i| i as f64 * REST_SEGMENT_LENGTH);
+    let mut v = [-IMPACT_SPEED; N_MASSES];
+    let mut a = [0.0_f64; N_MASSES];
 
     // Crash-pulse sampling: record occupant (last mass) acceleration
     // every step.
@@ -104,7 +120,7 @@ fn simulate_train() -> (Vec<AccelPoint>, f64) {
 
     for step in 0..n_steps {
         // ----- Compute spring + contact forces at current x -------------
-        let mut f = vec![0.0_f64; N_MASSES];
+        let mut f = [0.0_f64; N_MASSES];
         // Internal linear springs between adjacent masses.
         for i in 0..(N_MASSES - 1) {
             let current_len = x[i + 1] - x[i];

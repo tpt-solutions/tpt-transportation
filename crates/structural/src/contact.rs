@@ -56,11 +56,14 @@ impl ContactDefinition {
     }
 }
 
+/// A candidate contact pair:
+/// `(slave_node, master_node, slave_pos, master_pos, outward_normal)`.
+pub type ContactPair = (usize, usize, [f64; 3], [f64; 3], [f64; 3]);
+
 /// Compute penalty contact forces for a set of penetrating node pairs.
 ///
-/// * `pairs` — list of `(slave_node, master_node, slave_pos, master_pos, normal)`
-///   tuples. `normal` should point from the master **outward** (away from
-///   the master surface).
+/// * `pairs` — list of ContactPairs. `normal` should point from the master
+///   **outward** (away from the master surface).
 /// * `k` — penalty stiffness.
 ///
 /// The signed gap is `(master - slave) · normal`. A positive gap means
@@ -69,7 +72,7 @@ impl ContactDefinition {
 /// along `normal`.
 ///
 /// Returns a flat force vector indexed by `slave_node * 3 + component`.
-pub fn penalty_force(pairs: &[(usize, usize, [f64; 3], [f64; 3], [f64; 3])], k: f64) -> Vec<f64> {
+pub fn penalty_force(pairs: &[ContactPair], k: f64) -> Vec<f64> {
     if pairs.is_empty() {
         return Vec::new();
     }
@@ -101,7 +104,13 @@ mod tests {
 
     #[test]
     fn no_penetration_yields_zero_force() {
-        let pairs = vec![(0usize, 1usize, [0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0])];
+        let pairs = vec![(
+            0usize,
+            1usize,
+            [0.0, 0.0, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0],
+        )];
         let f = penalty_force(&pairs, 1.0e6);
         // Gap is +1 along normal, no penetration → no force.
         assert!(f.iter().all(|x| *x == 0.0));
@@ -112,7 +121,13 @@ mod tests {
         // Slave at (0, 1.5, 0), master at (0, 1.0, 0), normal (0, 1, 0).
         // Gap = (master - slave) · n = -0.5 → penetration 0.5 →
         // force on slave = -k * pen * n = -k * 0.5 * (0, 1, 0).
-        let pairs = vec![(0usize, 1usize, [0.0, 1.5, 0.0], [0.0, 1.0, 0.0], [0.0, 1.0, 0.0])];
+        let pairs = vec![(
+            0usize,
+            1usize,
+            [0.0, 1.5, 0.0],
+            [0.0, 1.0, 0.0],
+            [0.0, 1.0, 0.0],
+        )];
         let k = 2.0e6;
         let f = penalty_force(&pairs, k);
         let expected = -k * 0.5; // applied to slave, opposing penetration

@@ -16,8 +16,8 @@
 
 use tpt_tr_space::orbital::R_EARTH_KM;
 use tpt_tr_space::thermal::{
-    SpaceThermalAnalyzer, ThermalBalance, ThermalEnvironment, SOLAR_CONSTANT_W_M2, EARTH_ALBEDO,
-    EARTH_IR_FLUX_W_M2,
+    SpaceThermalAnalyzer, ThermalBalance, ThermalEnvironment, EARTH_ALBEDO, EARTH_IR_FLUX_W_M2,
+    SOLAR_CONSTANT_W_M2,
 };
 
 const EDGE_M: f64 = 0.1;
@@ -68,21 +68,43 @@ fn main() {
         .expect("cold");
 
     println!("1U CubeSat thermal analysis (LEO, {} km orbit)", a);
-    println!("  Body:    {EDGE_M:.2} m cube, A_rad = {:.4} m^2", total_area_m2());
+    println!(
+        "  Body:    {EDGE_M:.2} m cube, A_rad = {:.4} m^2",
+        total_area_m2()
+    );
     println!("  Alpha:   {ALPHA:.2}");
     println!("  Epsilon: {EPSILON:.2}");
     println!("  Q_int:   {Q_INTERNAL_W:.2} W");
     println!();
     println!("Orbit (R_Earth = {:.1} km):", R_EARTH_KM);
     println!("  semi-major axis:   {:.1} km", sma_km);
-    println!("  period:            {:.1} s = {:.2} min", eclipse.period_s, eclipse.period_s / 60.0);
-    println!("  eclipse fraction:  {:.4} ({:.2}%)", eclipse.eclipse_fraction, eclipse.eclipse_fraction * 100.0);
+    println!(
+        "  period:            {:.1} s = {:.2} min",
+        eclipse.period_s,
+        eclipse.period_s / 60.0
+    );
+    println!(
+        "  eclipse fraction:  {:.4} ({:.2}%)",
+        eclipse.eclipse_fraction,
+        eclipse.eclipse_fraction * 100.0
+    );
     println!("  eclipse duration:  {:.1} s", eclipse.eclipse_duration_s);
     println!();
     println!("Steady-state equilibrium temperatures:");
-    println!("  T_hot   (sunlit,  full env):  {:>7.2} K = {:>6.2} °C", hot.equilibrium_temperature_k, hot.equilibrium_temperature_k - 273.15);
-    println!("  T_cold  (eclipse, no direct): {:>7.2} K = {:>6.2} °C", cold.equilibrium_temperature_k, cold.equilibrium_temperature_k - 273.15);
-    println!("  Delta T:                       {:>7.2} K", (hot.equilibrium_temperature_k - cold.equilibrium_temperature_k).abs());
+    println!(
+        "  T_hot   (sunlit,  full env):  {:>7.2} K = {:>6.2} °C",
+        hot.equilibrium_temperature_k,
+        hot.equilibrium_temperature_k - 273.15
+    );
+    println!(
+        "  T_cold  (eclipse, no direct): {:>7.2} K = {:>6.2} °C",
+        cold.equilibrium_temperature_k,
+        cold.equilibrium_temperature_k - 273.15
+    );
+    println!(
+        "  Delta T:                       {:>7.2} K",
+        (hot.equilibrium_temperature_k - cold.equilibrium_temperature_k).abs()
+    );
     println!();
     println!("Power balance (sunlit):");
     println!("  Q_absorbed = {:>7.4} W", hot.absorbed_power_w);

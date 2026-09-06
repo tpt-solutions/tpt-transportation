@@ -223,8 +223,12 @@ mod tests {
     #[test]
     fn efficiency_is_max_at_sweet_spot() {
         let pt = Powertrain::new(PowertrainType::Ice);
-        let at_sweet = pt.efficiency_at_operating_point(pt.peak_efficiency_speed, pt.peak_efficiency_torque);
-        let away = pt.efficiency_at_operating_point(pt.peak_efficiency_speed * 0.5, pt.peak_efficiency_torque);
+        let at_sweet =
+            pt.efficiency_at_operating_point(pt.peak_efficiency_speed, pt.peak_efficiency_torque);
+        let away = pt.efficiency_at_operating_point(
+            pt.peak_efficiency_speed * 0.5,
+            pt.peak_efficiency_torque,
+        );
         assert!(at_sweet.efficiency >= away.efficiency);
     }
 

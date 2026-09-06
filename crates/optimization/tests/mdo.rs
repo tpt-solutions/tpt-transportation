@@ -8,10 +8,7 @@ use tpt_tr_optimization::{
     StructDiscipline,
 };
 
-fn to_boxed(
-    aero: AeroDiscipline,
-    structures: StructDiscipline,
-) -> [Box<dyn Discipline>; 2] {
+fn to_boxed(aero: AeroDiscipline, structures: StructDiscipline) -> [Box<dyn Discipline>; 2] {
     [Box::new(aero), Box::new(structures)]
 }
 
@@ -26,7 +23,9 @@ fn aero_structures_converges_within_ten_iterations() {
         tolerance: 1e-6,
     };
     let optimizer = MdoOptimizer::new(problem);
-    let result = optimizer.optimize(&mut disciplines).expect("MDO should run");
+    let result = optimizer
+        .optimize(&mut disciplines)
+        .expect("MDO should run");
 
     assert!(result.converged, "MDO did not converge in 10 iterations");
     assert!(result.iterations <= 10);
@@ -45,6 +44,8 @@ fn mdo_runs_simultaneous_strategy() {
         tolerance: 1e-6,
     };
     let optimizer = MdoOptimizer::new(problem);
-    let result = optimizer.optimize(&mut disciplines).expect("MDO should run");
+    let result = optimizer
+        .optimize(&mut disciplines)
+        .expect("MDO should run");
     assert!(result.iterations >= 1);
 }

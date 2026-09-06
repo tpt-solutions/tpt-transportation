@@ -3,9 +3,7 @@
 
 //! Integration tests for the topology optimizer (MBB beam).
 
-use tpt_tr_optimization::{
-    TopologyMethod, TopologyObjective, TopologyOptimizer, TopologyProblem,
-};
+use tpt_tr_optimization::{TopologyMethod, TopologyObjective, TopologyOptimizer, TopologyProblem};
 
 #[test]
 fn mbb_beam_compliance_decreases_monotonically() {
@@ -26,7 +24,10 @@ fn mbb_beam_compliance_decreases_monotonically() {
     let optimizer = TopologyOptimizer::new(problem);
     let result = optimizer.optimize().expect("optimization should run");
 
-    assert!(!result.compliance_history.is_empty(), "no compliance recorded");
+    assert!(
+        !result.compliance_history.is_empty(),
+        "no compliance recorded"
+    );
 
     // SIMP with OC update may overshoot for the first few iterations;
     // enforce monotonicity only on the latter half.

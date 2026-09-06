@@ -177,7 +177,11 @@ mod tests {
         t.insert(wing());
         t.insert(engine());
         assert_eq!(t.roots().len(), 1);
-        let mut names: Vec<&str> = t.children(ComponentId(1)).iter().map(|c| c.name.as_str()).collect();
+        let mut names: Vec<&str> = t
+            .children(ComponentId(1))
+            .iter()
+            .map(|c| c.name.as_str())
+            .collect();
         names.sort();
         assert_eq!(names, vec!["Engine 1", "Left Wing"]);
     }

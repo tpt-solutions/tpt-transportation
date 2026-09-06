@@ -197,12 +197,12 @@ fn q_bar(q: &[[f64; 3]; 3], theta_deg: f64) -> [[f64; 3]; 3] {
     // Direct formulas (Daniel & Ishai).
     out[0][0] = q[0][0] * c4 + 2.0 * (q[0][1] + 2.0 * q[2][2]) * s2 * c2 + q[1][1] * s4;
     out[0][1] = (q[0][0] + q[1][1] - 4.0 * q[2][2]) * s2 * c2 + q[0][1] * (c4 + s4);
-    out[0][2] = (q[0][0] - q[0][1] - 2.0 * q[2][2]) * s * c3
-        + (q[1][1] - q[0][1] - 2.0 * q[2][2]) * s3 * c;
+    out[0][2] =
+        (q[0][0] - q[0][1] - 2.0 * q[2][2]) * s * c3 + (q[1][1] - q[0][1] - 2.0 * q[2][2]) * s3 * c;
     out[1][0] = out[0][1];
     out[1][1] = q[0][0] * s4 + 2.0 * (q[0][1] + 2.0 * q[2][2]) * s2 * c2 + q[1][1] * c4;
-    out[1][2] = (q[0][0] - q[0][1] - 2.0 * q[2][2]) * s3 * c
-        + (q[1][1] - q[0][1] - 2.0 * q[2][2]) * s * c3;
+    out[1][2] =
+        (q[0][0] - q[0][1] - 2.0 * q[2][2]) * s3 * c + (q[1][1] - q[0][1] - 2.0 * q[2][2]) * s * c3;
     out[2][0] = out[0][2];
     out[2][1] = out[1][2];
     out[2][2] = (q[0][0] + q[1][1] - 2.0 * q[0][1] - 2.0 * q[2][2]) * s2 * c2
@@ -307,11 +307,19 @@ impl CompositeAnalyzer {
             let z_mid_sq = 0.5 * (z_top * z_top - z_bot * z_bot);
             let z_mid_cu = (1.0 / 3.0) * (z_top * z_top * z_top - z_bot * z_bot * z_bot);
 
-            for i in 0..3 {
-                for j in 0..3 {
-                    abd.a[i][j] += qb[i][j] * dz;
-                    abd.b[i][j] += qb[i][j] * z_mid_sq;
-                    abd.d[i][j] += qb[i][j] * z_mid_cu;
+            for (row_qb, row_a) in qb.iter().zip(abd.a.iter_mut()) {
+                for (&q, a) in row_qb.iter().zip(row_a.iter_mut()) {
+                    *a += q * dz;
+                }
+            }
+            for (row_qb, row_b) in qb.iter().zip(abd.b.iter_mut()) {
+                for (&q, b) in row_qb.iter().zip(row_b.iter_mut()) {
+                    *b += q * z_mid_sq;
+                }
+            }
+            for (row_qb, row_d) in qb.iter().zip(abd.d.iter_mut()) {
+                for (&q, d) in row_qb.iter().zip(row_d.iter_mut()) {
+                    *d += q * z_mid_cu;
                 }
             }
         }
@@ -343,7 +351,7 @@ impl CompositeAnalyzer {
             }
         }
         let _ = k; // 6×6 stiffness assembled for completeness; we solve
-                  // via the 2×2 reduction below to avoid an extra solver.
+                   // via the 2×2 reduction below to avoid an extra solver.
 
         // Solve 6×6 system. We do it by partitioning: for M = 0:
         //   ε0 = [A - B·D⁻¹·B]⁻¹ · N
@@ -565,8 +573,16 @@ impl CompositeFailureCriterion for MaxStrain {
         let eps1 = (s.sigma_11 - m.nu12 * s.sigma_22) / m.e1;
         let eps2 = (s.sigma_22 - nu21 * s.sigma_11) / m.e2;
         let mut idx = 0.0_f64;
-        idx = idx.max(if eps1 >= 0.0 { eps1 / eps11_t } else { -eps1 / eps11_c });
-        idx = idx.max(if eps2 >= 0.0 { eps2 / eps22_t } else { -eps2 / eps22_c });
+        idx = idx.max(if eps1 >= 0.0 {
+            eps1 / eps11_t
+        } else {
+            -eps1 / eps11_c
+        });
+        idx = idx.max(if eps2 >= 0.0 {
+            eps2 / eps22_t
+        } else {
+            -eps2 / eps22_c
+        });
         idx = idx.max(s.tau_12.abs() / gamma12);
         idx
     }
@@ -583,8 +599,7 @@ impl CompositeFailureCriterion for TsaiHill {
     fn evaluate(&self, s: &PlyStressState, m: &PlyMaterial) -> f64 {
         let x = if s.sigma_11 >= 0.0 { m.xt } else { m.xc };
         let y = if s.sigma_22 >= 0.0 { m.yt } else { m.yc };
-        (s.sigma_11 / x).powi(2)
-            - (s.sigma_11 * s.sigma_22) / (x * x)
+        (s.sigma_11 / x).powi(2) - (s.sigma_11 * s.sigma_22) / (x * x)
             + (s.sigma_22 / y).powi(2)
             + (s.tau_12 / m.s12).powi(2)
     }
@@ -710,8 +725,9 @@ impl CompositeFailureCriterion for LaRC05 {
         if s22 >= 0.0 {
             ((s22 / y_t).powi(2) + (t12 / s_l).powi(2)).sqrt()
         } else {
-            ((s22 / y_c).powi(2) + (t12 / (s_l * (1.0 - s22 / (2.0 * y_c.abs()).max(1e-9)))).powi(2))
-                .sqrt()
+            ((s22 / y_c).powi(2)
+                + (t12 / (s_l * (1.0 - s22 / (2.0 * y_c.abs()).max(1e-9)))).powi(2))
+            .sqrt()
         }
         .max(if s.sigma_11 >= 0.0 {
             (s.sigma_11 / m.xt).abs()
@@ -796,7 +812,10 @@ mod tests {
         let abd = analyzer.classical_laminate_theory(&laminate, &materials);
 
         // For [0/90]s symmetric: B ≈ 0, A[0,0] gives Ex.
-        assert!(abd.b[0][0].abs() < 1.0, "B should be ~0 for symmetric laminate");
+        assert!(
+            abd.b[0][0].abs() < 1.0,
+            "B should be ~0 for symmetric laminate"
+        );
         let a11 = abd.a[0][0];
         let a22 = abd.a[1][1];
         assert!((a11 - a22).abs() / a11 < 0.05, "A11 ≈ A22 for [0/90]s");

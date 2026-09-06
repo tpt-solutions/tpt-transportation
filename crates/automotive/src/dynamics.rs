@@ -36,7 +36,9 @@ impl TireModel {
     pub fn lateral_force_coefficient(&self, alpha: f64, fz_n: f64) -> f64 {
         match *self {
             TireModel::Pacejka { b, c, d, e } => pacejka_magic_formula(alpha, b, c, d, e),
-            TireModel::Linear { cornering_stiffness } => {
+            TireModel::Linear {
+                cornering_stiffness,
+            } => {
                 if fz_n > 0.0 {
                     cornering_stiffness * alpha / fz_n
                 } else {
@@ -108,10 +110,7 @@ impl VehicleDynamics {
     ///
     /// For linear tires the understeer gradient is
     /// `K_us = (W·g)·(Cαf − Cαr) / (Cαf · Cαr · L)`.
-    pub fn steady_state_cornering(
-        &self,
-        lateral_acceleration_g: f64,
-    ) -> CorneringResult {
+    pub fn steady_state_cornering(&self, lateral_acceleration_g: f64) -> CorneringResult {
         let g = 9.80665;
         let w = self.vehicle.mass_kg * g;
         let l = self.vehicle.wheelbase_m;
@@ -121,7 +120,9 @@ impl VehicleDynamics {
 
         // Extract per-axle cornering stiffness.
         let c_alpha_f = match self.front_tire {
-            TireModel::Linear { cornering_stiffness } => cornering_stiffness,
+            TireModel::Linear {
+                cornering_stiffness,
+            } => cornering_stiffness,
             TireModel::Pacejka { b, d, .. } => {
                 // slope at α=0 of the MF: derivative of y = D·sin(C·atan(...))
                 // At α=0, dF/dα = B·C·D (with E correction factor folded in).
@@ -129,12 +130,13 @@ impl VehicleDynamics {
             }
         };
         let c_alpha_r = match self.rear_tire {
-            TireModel::Linear { cornering_stiffness } => cornering_stiffness,
+            TireModel::Linear {
+                cornering_stiffness,
+            } => cornering_stiffness,
             TireModel::Pacejka { b, d, .. } => b * d,
         };
 
-        let k_us_rad_per_g =
-            (w / l) * (1.0 / c_alpha_f - 1.0 / c_alpha_r) / g;
+        let k_us_rad_per_g = (w / l) * (1.0 / c_alpha_f - 1.0 / c_alpha_r) / g;
         let k_us_deg_per_g = k_us_rad_per_g.to_degrees();
 
         // Front/rear slip at the given lateral acceleration.
@@ -190,11 +192,15 @@ impl VehicleDynamics {
         let l = a + b;
 
         let c_alpha_f = match self.front_tire {
-            TireModel::Linear { cornering_stiffness } => cornering_stiffness,
+            TireModel::Linear {
+                cornering_stiffness,
+            } => cornering_stiffness,
             TireModel::Pacejka { b: pb, d, .. } => pb * d,
         };
         let c_alpha_r = match self.rear_tire {
-            TireModel::Linear { cornering_stiffness } => cornering_stiffness,
+            TireModel::Linear {
+                cornering_stiffness,
+            } => cornering_stiffness,
             TireModel::Pacejka { b: pb, d, .. } => pb * d,
         };
 
@@ -227,7 +233,8 @@ impl VehicleDynamics {
         }
 
         let _r_ss = if l > 0.0 {
-            v * steer_angle_rad / (l + steer_angle_rad * v * (1.0 / c_alpha_f - 1.0 / c_alpha_r) * m * 9.80665)
+            v * steer_angle_rad
+                / (l + steer_angle_rad * v * (1.0 / c_alpha_f - 1.0 / c_alpha_r) * m * 9.80665)
                 * v
                 / v
         } else {

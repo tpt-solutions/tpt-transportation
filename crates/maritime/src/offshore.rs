@@ -5,8 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::MaritimeError;
-use crate::MaritimeResult;
+use crate::{MaritimeError, MaritimeResult};
 
 /// A single mooring line.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -23,17 +22,17 @@ pub struct MooringLine {
 
 impl MooringLine {
     fn validate(&self) -> MaritimeResult<()> {
-        if !(self.length > 0.0) {
+        if self.length <= 0.0 || self.length.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "MooringLine.length must be > 0".into(),
             });
         }
-        if !(self.weight_per_length > 0.0) {
+        if self.weight_per_length <= 0.0 || self.weight_per_length.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "MooringLine.weight_per_length must be > 0".into(),
             });
         }
-        if !(self.depth > 0.0) {
+        if self.depth <= 0.0 || self.depth.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "MooringLine.depth must be > 0".into(),
             });
@@ -85,7 +84,12 @@ impl OffshoreAnalyzer {
         shedding_frequency_hz: f64,
         structural_damping: f64,
     ) -> MaritimeResult<RiserVivResult> {
-        riser_viv(diameter, current_speed, shedding_frequency_hz, structural_damping)
+        riser_viv(
+            diameter,
+            current_speed,
+            shedding_frequency_hz,
+            structural_damping,
+        )
     }
 }
 
@@ -152,7 +156,7 @@ pub fn riser_viv(
     shedding_frequency_hz: f64,
     structural_damping: f64,
 ) -> MaritimeResult<RiserVivResult> {
-    if !(diameter > 0.0) {
+    if diameter <= 0.0 || diameter.is_nan() {
         return Err(MaritimeError::Invalid {
             message: "diameter must be > 0".into(),
         });
@@ -162,20 +166,27 @@ pub fn riser_viv(
             message: "current_speed must be >= 0 and finite".into(),
         });
     }
-    if !(shedding_frequency_hz > 0.0) {
+    if shedding_frequency_hz <= 0.0 || shedding_frequency_hz.is_nan() {
         return Err(MaritimeError::Invalid {
             message: "shedding_frequency_hz must be > 0".into(),
-            });
+        });
     }
-    let _ = structural_damping; // placeholder for future damping-aware models
+    // Damping-aware lock-in: with zero structural damping this reduces to
+    // the classic 4.5-8.0 reduced-velocity band (Blevins, "Fluid-Structure
+    // Interaction"). Structural damping suppresses and shifts the
+    // excitation, so we widen the band edges linearly with the (non-
+    // dimensional) damping ratio and evaluate lock-in against the shifted
+    // range.
+    let damp = structural_damping.max(0.0);
+    let lo = 4.5 + 4.5 * damp;
+    let hi = 8.0 + 8.0 * damp;
     let strouhal = 0.2;
     let vr = current_speed / (shedding_frequency_hz * diameter);
-    let critical = vr * (shedding_frequency_hz * diameter);
-    let lock_in = (4.5..=8.0).contains(&vr);
+    let lock_in = (lo..=hi).contains(&vr);
     Ok(RiserVivResult {
         reduced_velocity: vr,
         lock_in,
-        critical_speed_ms: critical,
+        critical_speed_ms: lo * shedding_frequency_hz * diameter,
         strouhal,
     })
 }

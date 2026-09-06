@@ -21,8 +21,8 @@ pub mod uam;
 
 pub use aero_elasticity::{AeroelasticAnalyzer, DivergenceResult, FlutterResult, FsiCoupling};
 pub use aero_flight::{
-    FlightDynamics, LateralModes, LongitudinalModes, StabilityDerivatives, TrimSolution,
-    AircraftGeometry, AircraftModel,
+    AircraftGeometry, AircraftModel, FlightDynamics, LateralModes, LongitudinalModes,
+    StabilityDerivatives, TrimSolution,
 };
 pub use composites::{
     ABDMatrix, CompositeAnalyzer, CompositeFailureCriterion, CompositeLaminate, HashinFailure,
@@ -31,7 +31,7 @@ pub use composites::{
 };
 pub use propulsion_jet::JetEngineAnalyzer as JetEngineReexport;
 pub use space::{
-    HohmannTransfer, MissionProfile, OrbitType, SpacecraftAnalyzer, SpacecraftModel,
-    SpacecraftThermalResult, ThermalVacuumInput, DeltaVBudget,
+    DeltaVBudget, HohmannTransfer, MissionProfile, OrbitType, SpacecraftAnalyzer, SpacecraftModel,
+    SpacecraftThermalResult, ThermalVacuumInput,
 };
 pub use uam::{NoisePrediction, UamAnalyzer, UamConfiguration, UamVehicle};

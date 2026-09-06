@@ -20,7 +20,7 @@ pub struct LoadingCondition {
 
 impl LoadingCondition {
     fn validate(&self) -> MaritimeResult<()> {
-        if !(self.displacement > 0.0) {
+        if self.displacement <= 0.0 || self.displacement.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "LoadingCondition.displacement must be > 0".into(),
             });
@@ -201,7 +201,7 @@ pub fn damage_gm(
     permeability: f64,
 ) -> MaritimeResult<DamageStabilityResult> {
     loading.validate()?;
-    if !(0.0 <= permeability && permeability <= 1.0) {
+    if !(0.0..=1.0).contains(&permeability) {
         return Err(MaritimeError::Invalid {
             message: "permeability must be in [0, 1]".into(),
         });
@@ -230,7 +230,7 @@ pub fn trim_and_heel(
     moment_z_ton_m: f64,
 ) -> MaritimeResult<TrimHeelResult> {
     loading.validate()?;
-    if !(lpp > 0.0) {
+    if lpp <= 0.0 || lpp.is_nan() {
         return Err(MaritimeError::Invalid {
             message: "lpp must be > 0".into(),
         });

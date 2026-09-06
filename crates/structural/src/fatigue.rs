@@ -180,7 +180,11 @@ impl FatigueAnalyzer {
         } else {
             0.0
         };
-        let dn = if n_steps > 0 { total_dn / n_steps as f64 } else { 0.0 };
+        let dn = if n_steps > 0 {
+            total_dn / n_steps as f64
+        } else {
+            0.0
+        };
         let mut crack_lengths = Vec::with_capacity(n_steps + 1);
         let mut cycles = Vec::with_capacity(n_steps + 1);
         crack_lengths.push(a);
@@ -207,7 +211,10 @@ mod tests {
     fn goodman_correction_increases_damage() {
         let analyzer = FatigueAnalyzer::new(500.0, 350.0, MeanStressCorrection::Goodman);
         let sa = analyzer.corrected_amplitude(100.0, 200.0);
-        assert!(sa > 100.0, "Goodman should increase effective amplitude under tension mean");
+        assert!(
+            sa > 100.0,
+            "Goodman should increase effective amplitude under tension mean"
+        );
     }
 
     #[test]

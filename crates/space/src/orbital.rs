@@ -102,7 +102,8 @@ impl OrbitalElements {
     /// Radius at the current true anomaly (km).
     pub fn radius(&self) -> f64 {
         let c = self.true_anomaly.cos();
-        self.semi_major_axis * (1.0 - self.eccentricity * self.eccentricity) / (1.0 + self.eccentricity * c)
+        self.semi_major_axis * (1.0 - self.eccentricity * self.eccentricity)
+            / (1.0 + self.eccentricity * c)
     }
 
     /// Specific angular momentum magnitude `h = sqrt(μ a (1 - e²))` (km²/s).
@@ -250,10 +251,7 @@ impl OrbitalMechanics {
     /// Convert inertial state vector `r, v` to classical Keplerian
     /// elements. The returned elements are validated against this body's
     /// radius.
-    pub fn state_to_elements(
-        &self,
-        state: &StateVector,
-    ) -> Result<OrbitalElements, OrbitalError> {
+    pub fn state_to_elements(&self, state: &StateVector) -> Result<OrbitalElements, OrbitalError> {
         let r_vec = state.position_vec();
         let v_vec = state.velocity_vec();
         let r = r_vec.norm();
@@ -410,11 +408,7 @@ impl OrbitalMechanics {
     ///
     /// Both orbits must be prograde and coplanar; the function assumes
     /// the standard coplanar Hohmann geometry.
-    pub fn hohmann_transfer(
-        &self,
-        r1_km: f64,
-        r2_km: f64,
-    ) -> Result<HohmannResult, OrbitalError> {
+    pub fn hohmann_transfer(&self, r1_km: f64, r2_km: f64) -> Result<HohmannResult, OrbitalError> {
         if r1_km <= self.body_radius || r2_km <= self.body_radius {
             return Err(OrbitalError::PeriapsisInsideBody {
                 periapsis: r1_km.min(r2_km),
@@ -507,11 +501,7 @@ impl OrbitalMechanics {
     /// Δv required for an impulsive plane change of `delta_inclination_rad`
     /// performed at speed `v_km_s` (km/s). If `v_km_s <= 0` or
     /// `delta_inclination_rad == 0`, returns zero.
-    pub fn plane_change(
-        &self,
-        v_km_s: f64,
-        delta_inclination_rad: f64,
-    ) -> PlaneChangeResult {
+    pub fn plane_change(&self, v_km_s: f64, delta_inclination_rad: f64) -> PlaneChangeResult {
         let di = delta_inclination_rad.abs();
         let dv = if v_km_s > 0.0 && di > 0.0 {
             2.0 * v_km_s * (di / 2.0).sin()
@@ -564,15 +554,7 @@ mod tests {
     #[test]
     fn state_to_elements_round_trip() {
         let om = OrbitalMechanics::earth();
-        let el = OrbitalElements::new(
-            8_000.0,
-            0.1,
-            0.5,
-            1.0,
-            2.0,
-            0.3,
-        )
-        .unwrap();
+        let el = OrbitalElements::new(8_000.0, 0.1, 0.5, 1.0, 2.0, 0.3).unwrap();
         let state = om.elements_to_state(&el).unwrap();
         let back = om.state_to_elements(&state).unwrap();
         approx(back.semi_major_axis, el.semi_major_axis, 1e-6);

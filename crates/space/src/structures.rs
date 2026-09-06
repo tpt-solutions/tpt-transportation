@@ -139,9 +139,7 @@ impl LaunchVehicleStructures {
                 "inner_radius {inner_radius_m} must be in [0, outer_radius)"
             )));
         }
-        let i = std::f64::consts::PI
-            * (outer_radius_m.powi(4) - inner_radius_m.powi(4))
-            / 4.0;
+        let i = std::f64::consts::PI * (outer_radius_m.powi(4) - inner_radius_m.powi(4)) / 4.0;
         Ok(moment_n_m * outer_radius_m / i)
     }
 
@@ -268,12 +266,13 @@ mod tests {
     #[test]
     fn invalid_inputs_return_error() {
         let s = LaunchVehicleStructures::new();
-        assert!(s.hoop_stress(&HoopStressInput {
-            pressure_pa: 1.0,
-            radius_m: 1.0,
-            thickness_m: -0.01,
-        })
-        .is_err());
+        assert!(s
+            .hoop_stress(&HoopStressInput {
+                pressure_pa: 1.0,
+                radius_m: 1.0,
+                thickness_m: -0.01,
+            })
+            .is_err());
         assert!(s.bending_stress(1.0, 0.5, 1.0).is_err());
     }
 }

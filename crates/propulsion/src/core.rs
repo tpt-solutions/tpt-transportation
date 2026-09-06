@@ -28,6 +28,7 @@ pub enum JetEngineType {
 /// Sub-classification of electric motors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ElectricMotorType {
+    #[allow(clippy::upper_case_acronyms)]
     PMSM,
     Induction,
     Bldc,

@@ -12,18 +12,13 @@ use serde::{Deserialize, Serialize};
 /// Marker enum used to distinguish body-relative from world-relative
 /// quantities. Stored on a [`crate::Vehicle`] so downstream code knows
 /// the default convention for that vehicle.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum CoordinateFrame {
     /// Body-fixed frame, attached to the vehicle.
     Body,
     /// World / inertial frame.
+    #[default]
     World,
-}
-
-impl Default for CoordinateFrame {
-    fn default() -> Self {
-        Self::World
-    }
 }
 
 /// 3D vector with `f64` components.
@@ -111,14 +106,22 @@ impl Default for Point3 {
 impl core::ops::Add for Vector3 {
     type Output = Self;
     fn add(self, rhs: Self) -> Self {
-        Self([self.0[0] + rhs.0[0], self.0[1] + rhs.0[1], self.0[2] + rhs.0[2]])
+        Self([
+            self.0[0] + rhs.0[0],
+            self.0[1] + rhs.0[1],
+            self.0[2] + rhs.0[2],
+        ])
     }
 }
 
 impl core::ops::Sub for Vector3 {
     type Output = Self;
     fn sub(self, rhs: Self) -> Self {
-        Self([self.0[0] - rhs.0[0], self.0[1] - rhs.0[1], self.0[2] - rhs.0[2]])
+        Self([
+            self.0[0] - rhs.0[0],
+            self.0[1] - rhs.0[1],
+            self.0[2] - rhs.0[2],
+        ])
     }
 }
 
@@ -146,21 +149,33 @@ impl core::ops::Mul<Vector3> for f64 {
 impl core::ops::Add<Vector3> for Point3 {
     type Output = Point3;
     fn add(self, rhs: Vector3) -> Point3 {
-        Point3([self.0[0] + rhs.0[0], self.0[1] + rhs.0[1], self.0[2] + rhs.0[2]])
+        Point3([
+            self.0[0] + rhs.0[0],
+            self.0[1] + rhs.0[1],
+            self.0[2] + rhs.0[2],
+        ])
     }
 }
 
 impl core::ops::Sub<Vector3> for Point3 {
     type Output = Point3;
     fn sub(self, rhs: Vector3) -> Point3 {
-        Point3([self.0[0] - rhs.0[0], self.0[1] - rhs.0[1], self.0[2] - rhs.0[2]])
+        Point3([
+            self.0[0] - rhs.0[0],
+            self.0[1] - rhs.0[1],
+            self.0[2] - rhs.0[2],
+        ])
     }
 }
 
 impl core::ops::Sub<Point3> for Point3 {
     type Output = Vector3;
     fn sub(self, rhs: Point3) -> Vector3 {
-        Vector3([self.0[0] - rhs.0[0], self.0[1] - rhs.0[1], self.0[2] - rhs.0[2]])
+        Vector3([
+            self.0[0] - rhs.0[0],
+            self.0[1] - rhs.0[1],
+            self.0[2] - rhs.0[2],
+        ])
     }
 }
 

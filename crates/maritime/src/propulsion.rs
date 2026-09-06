@@ -91,7 +91,7 @@ impl PropulsionMatching {
                 message: "r_total_n must be >= 0 and finite".into(),
             });
         }
-        if !(v_ms > 0.0) {
+        if v_ms <= 0.0 || v_ms.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "v_ms must be > 0".into(),
             });
@@ -131,7 +131,7 @@ impl PropulsionMatching {
         let mut last_ps = 0.0;
         let mut design_speed = speeds_ms[0];
         for &v in speeds_ms {
-            if !(v > 0.0) {
+            if v <= 0.0 || v.is_nan() {
                 return Err(MaritimeError::Invalid {
                     message: "all speeds must be > 0".into(),
                 });

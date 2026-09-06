@@ -29,12 +29,12 @@ impl SeaState {
     }
 
     fn validate(&self) -> MaritimeResult<()> {
-        if !(self.hs > 0.0) {
+        if self.hs <= 0.0 || self.hs.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "SeaState.hs must be > 0".into(),
             });
         }
-        if !(self.tp > 0.0) {
+        if self.tp <= 0.0 || self.tp.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "SeaState.tp must be > 0".into(),
             });
@@ -99,8 +99,7 @@ impl WaveSpectrum {
 fn pierson_moskowitz(hs: f64, tp: f64, omega: f64) -> f64 {
     let wp = 2.0 * std::f64::consts::PI / tp;
     let alpha = 0.0081;
-    let s = (alpha * hs * hs) / (omega.powi(5)) * (-1.25 * (wp / omega).powi(4)).exp();
-    s
+    (alpha * hs * hs) / (omega.powi(5)) * (-1.25 * (wp / omega).powi(4)).exp()
 }
 
 fn jonswap(hs: f64, tp: f64, gamma: f64, omega: f64) -> f64 {
@@ -121,10 +120,9 @@ fn jonswap(hs: f64, tp: f64, gamma: f64, omega: f64) -> f64 {
 
 fn bretschneider(hs: f64, tp: f64, omega: f64) -> f64 {
     let wp = 2.0 * std::f64::consts::PI / tp;
-    let s = (1.25 / (omega.powi(5) * wp.powi(4)))
+    (1.25 / (omega.powi(5) * wp.powi(4)))
         * ((5.0 / 16.0) * hs * hs)
-        * (-1.25 * (wp / omega).powi(4)).exp();
-    s
+        * (-1.25 * (wp / omega).powi(4)).exp()
 }
 
 /// Morison inertia + drag force per unit length, evaluated at a single
@@ -155,22 +153,22 @@ impl MorisonLoad {
         depth: f64,
         y: f64,
     ) -> MaritimeResult<f64> {
-        if !(self.diameter > 0.0) {
+        if self.diameter <= 0.0 || self.diameter.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "MorisonLoad.diameter must be > 0".into(),
             });
         }
-        if !(self.rho > 0.0) {
+        if self.rho <= 0.0 || self.rho.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "MorisonLoad.rho must be > 0".into(),
             });
         }
-        if !(depth > 0.0) {
+        if depth <= 0.0 || depth.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "depth must be > 0".into(),
             });
         }
-        if !(t > 0.0) {
+        if t <= 0.0 || t.is_nan() {
             return Err(MaritimeError::Invalid {
                 message: "wave period must be > 0".into(),
             });
@@ -203,7 +201,7 @@ fn discretize_wavelength(t: f64, depth: f64) -> f64 {
         let lhs = omega * omega * l / g;
         let th = (2.0 * std::f64::consts::PI * depth / l).tanh();
         let ratio = lhs / th.max(1e-12);
-        l = l * ratio;
+        l *= ratio;
         if (ratio - 1.0).abs() < 1e-6 {
             break;
         }
@@ -358,7 +356,12 @@ pub fn holtrop_mennen(ship: &HoltropInput, v: f64) -> MaritimeResult<ResistanceR
     } else {
         1.5 * ship.c_b - 0.45
     };
-    let mut rw = 0.5 * rho * v * v * ship.wetted_surface * 0.0011
+    let mut rw = 0.5
+        * rho
+        * v
+        * v
+        * ship.wetted_surface
+        * 0.0011
         * (ship.lpp / ship.breadth).max(0.1).sqrt()
         * cb_ratio;
     if fn_num < 0.4 {
@@ -434,7 +437,7 @@ pub fn seakeeping(
             message: "length, beam, draft must be > 0".into(),
         });
     }
-    if !(omega_e > 0.0) {
+    if omega_e <= 0.0 || omega_e.is_nan() {
         return Err(MaritimeError::Invalid {
             message: "encounter frequency must be > 0".into(),
         });

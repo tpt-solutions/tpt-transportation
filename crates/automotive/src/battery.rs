@@ -149,8 +149,8 @@ impl BatteryThermalAnalyzer {
             CoolingSystem::AirCooled => 0.10, // additional ambient coupling
             _ => 0.0,
         };
-        let amb_corr = ambient_loss_factor * (self.layout.ambient_temperature_c
-            - self.layout.coolant_temperature_c);
+        let amb_corr = ambient_loss_factor
+            * (self.layout.ambient_temperature_c - self.layout.coolant_temperature_c);
 
         let t_cell = self.layout.coolant_temperature_c + delta_t_coolant + amb_corr;
 
@@ -220,16 +220,18 @@ impl BatteryThermalAnalyzer {
                     let rate = a_arr * (-ea / (r * t_k)).exp();
                     let self_heat = rate * 0.01; // tiny background heat (W).
                     let mut dq = self_heat;
-                    for j in 0..total_cells {
-                        if triggered[j] && j != i {
+                    for (j, &j_trig) in triggered.iter().enumerate() {
+                        if j_trig && j != i {
                             let dist = (i as f64 - j as f64).abs();
                             dq += q_runaway_w * k_couple / (1.0 + dist);
                         }
                     }
-                    let mut cell_t = temps[i] + dq * dt / (self.cell.mass * self.cell.specific_heat);
+                    let mut cell_t =
+                        temps[i] + dq * dt / (self.cell.mass * self.cell.specific_heat);
                     // Also inject convective cooling from the loop (small).
                     let h_eff = self.cooling_effective_htc();
-                    let q_cool = h_eff * self.cell.surface_area
+                    let q_cool = h_eff
+                        * self.cell.surface_area
                         * (self.layout.coolant_temperature_c - temps[i]);
                     cell_t += q_cool * dt / (self.cell.mass * self.cell.specific_heat);
                     temps[i] = cell_t;

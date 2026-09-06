@@ -53,7 +53,10 @@ fn main() {
     println!("  Target volume frac: {VOLUME_FRACTION:.2}");
     println!("  Iterations run:     {}", result.iterations);
     println!("  Converged:          {}", result.converged);
-    println!("  Initial compliance: {:.6e}", result.compliance_history.first().copied().unwrap_or(0.0));
+    println!(
+        "  Initial compliance: {:.6e}",
+        result.compliance_history.first().copied().unwrap_or(0.0)
+    );
     println!("  Final compliance:   {:.6e}", result.final_compliance);
     println!("  Achieved volume:    {:.3}", vf_actual);
     println!("  Full elements (>0.95):  {}", n_full);

@@ -23,11 +23,24 @@ pub enum ThermalError {
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub enum ThermalBC {
-    FixedTemperature { value: f64 },
-    HeatFlux { value: f64 },
-    Convection { h: f64, ambient: f64 },
-    Radiation { emissivity: f64, ambient: f64, stefan_boltzmann: f64 },
-    HeatSource { power_density: f64 },
+    FixedTemperature {
+        value: f64,
+    },
+    HeatFlux {
+        value: f64,
+    },
+    Convection {
+        h: f64,
+        ambient: f64,
+    },
+    Radiation {
+        emissivity: f64,
+        ambient: f64,
+        stefan_boltzmann: f64,
+    },
+    HeatSource {
+        power_density: f64,
+    },
 }
 
 /// A single planar layer in the 1D stack.
@@ -119,13 +132,16 @@ impl TransportThermalSolver {
         apply_bc_right(&mut a, &mut b, &mut c, &mut d, &bc_right)?;
 
         let temps = thomas(&a, &b, &c, &d);
-        Ok(ThermalResult { temperatures: temps })
+        Ok(ThermalResult {
+            temperatures: temps,
+        })
     }
 
     /// Forward-Euler explicit transient integration.  Returns the
     /// temperature field at the final time.  The maximum stable
     /// time step is governed by the Fourier number `Fo = α·dt/dx² ≤
     /// 0.5` for an explicit 1D conduction update.
+    #[allow(clippy::too_many_arguments)]
     pub fn solve_transient(
         &self,
         layers: &[CellLayer],
@@ -356,15 +372,10 @@ fn apply_bc_transient_left(
         ThermalBC::HeatFlux { value } => {
             // Apply an explicit flux to the half-cell: T_new =
             // T_old + dt·(q'')/(ρ·cp·dx/2).
-            let rho_cp = t_old
-                .first()
-                .map(|_| 1.0)
-                .unwrap_or(1.0);
+            let rho_cp = t_old.first().map(|_| 1.0).unwrap_or(1.0);
             let _ = rho_cp;
             let _ = k;
             let _ = half_dx;
-            t_new[0] = t_new[0] + 0.0; // explicit update absorbed in
-                                        // internal-node update above
             let _ = value;
         }
         _ => {}
@@ -439,7 +450,7 @@ mod tests {
                 &layers,
                 ThermalBC::FixedTemperature { value: 100.0 },
                 ThermalBC::FixedTemperature { value: 50.0 },
-                &vec![0.0, 0.0],
+                &[0.0, 0.0],
             )
             .unwrap();
         // Identical layers → temperature drops linearly to ~75 at the centre.
@@ -458,7 +469,7 @@ mod tests {
                 &layers,
                 ThermalBC::HeatFlux { value: 1000.0 },
                 ThermalBC::FixedTemperature { value: 20.0 },
-                &vec![0.0, 0.0],
+                &[0.0, 0.0],
             )
             .unwrap();
         let k = 205.0;
@@ -483,8 +494,8 @@ mod tests {
             &layers,
             ThermalBC::FixedTemperature { value: 100.0 },
             ThermalBC::FixedTemperature { value: 0.0 },
-            &vec![0.0],
-            &vec![25.0],
+            &[0.0],
+            &[25.0],
             1.0,
             huge_dt,
         );
@@ -501,8 +512,8 @@ mod tests {
                 &layers,
                 ThermalBC::FixedTemperature { value: 100.0 },
                 ThermalBC::FixedTemperature { value: 50.0 },
-                &vec![0.0; 5],
-                &vec![25.0; 5],
+                &[0.0; 5],
+                &[25.0; 5],
                 50.0,
                 dt,
             )
@@ -512,7 +523,7 @@ mod tests {
                 &layers,
                 ThermalBC::FixedTemperature { value: 100.0 },
                 ThermalBC::FixedTemperature { value: 50.0 },
-                &vec![0.0; 5],
+                &[0.0; 5],
             )
             .unwrap();
         for (a, b) in r.temperatures.iter().zip(steady.temperatures.iter()) {
@@ -530,7 +541,7 @@ mod tests {
                 &layers,
                 ThermalBC::FixedTemperature { value: 100.0 },
                 adiabatic_right,
-                &vec![0.0; 2],
+                &[0.0; 2],
             )
             .unwrap();
         let r_conv = solver
@@ -541,14 +552,13 @@ mod tests {
                     h: 50.0,
                     ambient: 20.0,
                 },
-                &vec![0.0; 2],
+                &[0.0; 2],
             )
             .unwrap();
         // Convection on right should drop the average temperature.
-        let avg_no = r_no_conv.temperatures.iter().sum::<f64>()
-            / r_no_conv.temperatures.len() as f64;
-        let avg_c = r_conv.temperatures.iter().sum::<f64>()
-            / r_conv.temperatures.len() as f64;
+        let avg_no =
+            r_no_conv.temperatures.iter().sum::<f64>() / r_no_conv.temperatures.len() as f64;
+        let avg_c = r_conv.temperatures.iter().sum::<f64>() / r_conv.temperatures.len() as f64;
         assert!(avg_c < avg_no);
     }
 

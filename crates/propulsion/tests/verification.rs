@@ -25,9 +25,7 @@ fn approx_eq(a: f64, b: f64, rel: f64) -> bool {
 
 #[test]
 fn turbojet_sls_tsfc_in_expected_range() {
-    let analyzer = JetEngineAnalyzer::new(
-        tpt_tr_propulsion::JetEngineType::Turbojet,
-    );
+    let analyzer = JetEngineAnalyzer::new(tpt_tr_propulsion::JetEngineType::Turbojet);
     let cycle = analyzer.thermodynamic_cycle(&JetEngineInput::default());
     let tsfc = analyzer.thrust_specific_fuel_consumption(&cycle);
 

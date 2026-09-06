@@ -137,7 +137,9 @@ impl WheelRailContact {
         }
         if !(rail_head_radius.is_finite() && rail_head_radius > 0.0) {
             return Err(crate::RailError::Invalid {
-                message: format!("rail_head_radius must be finite and positive, got {rail_head_radius}"),
+                message: format!(
+                    "rail_head_radius must be finite and positive, got {rail_head_radius}"
+                ),
             });
         }
         if !(hardness_pa.is_finite() && hardness_pa > 0.0) {
@@ -261,17 +263,25 @@ impl WheelRailContact {
     ) -> RailResult<WheelWear> {
         if !(wear_coefficient.is_finite() && wear_coefficient > 0.0) {
             return Err(crate::RailError::Invalid {
-                message: format!("wear_coefficient must be finite and positive, got {wear_coefficient}"),
+                message: format!(
+                    "wear_coefficient must be finite and positive, got {wear_coefficient}"
+                ),
             });
         }
         if !(sliding_distance_m.is_finite() && sliding_distance_m >= 0.0) {
             return Err(crate::RailError::Invalid {
-                message: format!("sliding_distance_m must be finite and non-negative, got {sliding_distance_m}"),
+                message: format!(
+                    "sliding_distance_m must be finite and non-negative, got {sliding_distance_m}"
+                ),
             });
         }
         let geom = self.contact_geometry()?;
         let volume = wear_coefficient * self.normal_load_n * sliding_distance_m / self.hardness_pa;
-        let depth = if geom.area > 0.0 { volume / geom.area } else { 0.0 };
+        let depth = if geom.area > 0.0 {
+            volume / geom.area
+        } else {
+            0.0
+        };
         Ok(WheelWear {
             wear_coefficient,
             sliding_distance_m,
@@ -335,7 +345,8 @@ mod tests {
         // Symmetry: a == b within rounding.
         assert!(approx_eq(g.a, g.b, 1e-12));
         // p_max = 3P / (2·π·a·b) for a uniform-pressure Hertz patch.
-        let p_max_expected = 3.0 * 80_000.0 / (2.0 * std::f64::consts::PI * a_expected * a_expected);
+        let p_max_expected =
+            3.0 * 80_000.0 / (2.0 * std::f64::consts::PI * a_expected * a_expected);
         let rel_err_p = ((g.p_max - p_max_expected) / p_max_expected).abs();
         assert!(rel_err_p < 0.05);
     }

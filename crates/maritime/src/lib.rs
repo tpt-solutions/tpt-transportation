@@ -12,17 +12,15 @@ pub mod stability;
 pub mod structural;
 
 pub use hydro::{
-    HydrodynamicResult, MaritimeHydrodynamics, MorisonLoad, ResistanceResult, SeakeepingRao,
-    SeaState, WaveSpectrum,
+    HydrodynamicResult, MaritimeHydrodynamics, MorisonLoad, ResistanceResult, SeaState,
+    SeakeepingRao, WaveSpectrum,
 };
 pub use offshore::{MooringLine, MooringResult, OffshoreAnalyzer, RiserVivResult};
 pub use propulsion::{PropulsionMatch, PropulsionMatching, PropulsionPoint};
 pub use stability::{
     DamageStabilityResult, GzCurvePoint, IntactStabilityResult, ShipStability, TrimHeelResult,
 };
-pub use structural::{
-    BendingMomentResult, HullGirderSection, HullGirderSolver, WeightCurve,
-};
+pub use structural::{BendingMomentResult, HullGirderSection, HullGirderSolver, WeightCurve};
 
 /// Crate-wide error type for the maritime crate.
 #[derive(Debug, thiserror::Error)]
@@ -54,9 +52,7 @@ pub type MaritimeResult<T> = Result<T, MaritimeError>;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hydro::{
-        HoltropInput, MaritimeHydrodynamics, MorisonLoad, WaveSpectrum,
-    };
+    use crate::hydro::{HoltropInput, MaritimeHydrodynamics, WaveSpectrum};
     use crate::offshore::{MooringLine, OffshoreAnalyzer};
     use crate::propulsion::PropulsionMatching;
     use crate::stability::{LoadingCondition, ShipStability};
@@ -81,7 +77,10 @@ mod tests {
         let s_off = WaveSpectrum::Jonswap
             .evaluate(&sea, wp * 1.5)
             .expect("evaluate Jonswap off-peak");
-        assert!(s_peak > s_off, "S(wp)={s_peak} must exceed S(1.5*wp)={s_off}");
+        assert!(
+            s_peak > s_off,
+            "S(wp)={s_peak} must exceed S(1.5*wp)={s_off}"
+        );
     }
 
     #[test]
@@ -144,7 +143,9 @@ mod tests {
             .map(|phi| 0.7 * phi.sin() + 0.05 * phi)
             .collect();
         let analyzer = ShipStability::new();
-        let res = analyzer.intact_gz(&loading, &heels, &kn).expect("intact gz");
+        let res = analyzer
+            .intact_gz(&loading, &heels, &kn)
+            .expect("intact gz");
         assert!(res.imo_weather_ok, "GM=0.6 must satisfy IMO weather");
         assert!(res.max_gz_m > 0.0);
         assert!(res.range_positive_rad > 0.0);
@@ -220,7 +221,10 @@ mod tests {
             .iter()
             .map(|m| m.abs())
             .fold(0.0_f64, f64::max);
-        assert!(max_abs > 0.0, "wave-induced bending moment must be non-zero");
+        assert!(
+            max_abs > 0.0,
+            "wave-induced bending moment must be non-zero"
+        );
     }
 
     #[test]
@@ -263,9 +267,11 @@ mod tests {
         let d = 0.5;
         let f_n = 2.0;
         let v = 6.0 * f_n * d;
-        let r = analyzer
-            .riser_viv_lock_in(d, v, f_n, 0.01)
-            .expect("viv");
-        assert!(r.lock_in, "Vr={} should be in lock-in band", r.reduced_velocity);
+        let r = analyzer.riser_viv_lock_in(d, v, f_n, 0.01).expect("viv");
+        assert!(
+            r.lock_in,
+            "Vr={} should be in lock-in band",
+            r.reduced_velocity
+        );
     }
 }

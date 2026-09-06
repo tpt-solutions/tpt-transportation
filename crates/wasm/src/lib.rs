@@ -15,11 +15,11 @@
 
 #![allow(missing_docs)]
 
-pub mod solver;
 pub mod aero;
+pub mod solver;
 
-pub use solver::{WasmTransportSolver, SolverKind, SolverInput, SolverOutput};
-pub use aero::{WasmAerodynamics, AeroInput, AeroOutput};
+pub use aero::{AeroInput, AeroOutput, WasmAerodynamics};
+pub use solver::{SolverInput, SolverKind, SolverOutput, WasmTransportSolver};
 
 /// Errors that can arise when serialising inputs or running a solver.
 #[derive(Debug, thiserror::Error)]
@@ -33,8 +33,9 @@ pub enum WasmError {
 /// Convenience: build and run from a JSON string and return a JSON string.
 pub fn from_json(kind: &str, input_json: &str) -> Result<String, WasmError> {
     let input: SolverInput = serde_json::from_str(input_json)?;
-    let kind = SolverKind::from_str(kind)
-        .ok_or_else(|| WasmError::Solver(format!("unknown solver: {kind}")))?;
+    let kind: SolverKind = kind
+        .parse()
+        .map_err(|()| WasmError::Solver(format!("unknown solver: {kind}")))?;
     let solver = WasmTransportSolver::new(kind);
     let out = solver.run(input)?;
     Ok(serde_json::to_string(&out)?)

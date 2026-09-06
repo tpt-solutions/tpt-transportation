@@ -37,7 +37,8 @@ fn main() {
         coolant_temperature_c: 25.0,
     };
 
-    let analyzer = BatteryThermalAnalyzer::new(cell.clone(), layout.clone(), CoolingSystem::LiquidCooled);
+    let analyzer =
+        BatteryThermalAnalyzer::new(cell.clone(), layout.clone(), CoolingSystem::LiquidCooled);
 
     // 4C discharge: per-string current.
     let c_rate = 4.0_f64;
@@ -46,16 +47,20 @@ fn main() {
     println!("Discharge rate:        {c_rate:.1}C");
     println!("Pack current:          {pack_current_a:.1} A ({pack_current_a:.1} A per string)");
     println!("Cooling system:        {:?}", analyzer.cooling);
-    println!("Pack:                  {}s{}p ({} cells total)",
+    println!(
+        "Pack:                  {}s{}p ({} cells total)",
         layout.series_cells,
         layout.parallel_strings,
-        layout.series_cells * layout.parallel_strings);
+        layout.series_cells * layout.parallel_strings
+    );
 
     // Steady-state peak cell temperature.
     let ss = analyzer.steady_state_thermal(pack_current_a);
     println!("\n--- Steady-state thermal ---");
-    println!("Per-cell heat gen:     {:.2} W", pack_current_a.powi(2)
-        * cell.internal_resistance / layout.parallel_strings.max(1) as f64);
+    println!(
+        "Per-cell heat gen:     {:.2} W",
+        pack_current_a.powi(2) * cell.internal_resistance / layout.parallel_strings.max(1) as f64
+    );
     println!("Peak cell temperature: {:.2} °C", ss.max_temperature);
     println!("Mean cell temperature: {:.2} °C", ss.mean_temperature);
 
@@ -75,8 +80,10 @@ fn main() {
     println!("\n--- Runaway propagation from cell 0 ---");
     println!("Trigger temperature:   {t_trigger_c:.1} °C");
     println!("Simulation window:     {t_max_s:.1} s");
-    println!("Cells that runaway:    {n_triggered} / {}",
-        runaway.initiation_times.len());
+    println!(
+        "Cells that runaway:    {n_triggered} / {}",
+        runaway.initiation_times.len()
+    );
     println!("Propagation time:      {:.3} s", runaway.propagation_time);
 
     let propagation_occurred = n_triggered > 1;
@@ -87,6 +94,12 @@ fn main() {
     }
 
     println!("\nPeak cell temperature: {:.2} °C", ss.max_temperature);
-    println!("Runaway propagation:   {}",
-        if propagation_occurred { "OCCURRED" } else { "PREVENTED" });
+    println!(
+        "Runaway propagation:   {}",
+        if propagation_occurred {
+            "OCCURRED"
+        } else {
+            "PREVENTED"
+        }
+    );
 }

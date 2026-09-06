@@ -143,7 +143,12 @@ fn element_stiffness(e_factor: f64, nu: f64, h: f64) -> DMatrix<f64> {
 }
 
 /// Assemble global stiffness matrix, apply density-dependent Young's modulus.
-pub fn assemble_stiffness(mesh: &StructuredMesh2D, densities: &[f64], e0: f64, penal: f64) -> DMatrix<f64> {
+pub fn assemble_stiffness(
+    mesh: &StructuredMesh2D,
+    densities: &[f64],
+    e0: f64,
+    penal: f64,
+) -> DMatrix<f64> {
     let n = mesh.num_dofs();
     let mut k = DMatrix::zeros(n, n);
     let nu = 0.3_f64;
